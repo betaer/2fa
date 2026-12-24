@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-DmfHirrLqi8+Q0r+LhoGQjLCsYJMvjH+beF/tPJygTQ='; style-src 'sha256-LVZr5dfJrsAd5pEfbT4zwDp97rwQezPiivqP39VNAbg='; img-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-RI8HLPmaleZshQREvSFSmvPiNhUFRsijVkcPDMdeT8s='; style-src 'sha256-/hNRSFDTFrVP4KhAtQ///1QuFrDNl3m+wrE6nW7486M='; img-src blob:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>:root{
   --ink:#172721;
@@ -70,6 +70,13 @@ input::placeholder{color:#687a73;opacity:1;font-size:15px}
 .drop{text-align:center;border:1px dashed #a8bebb;background:#fbfdfc;padding:20px 12px}
 .drop svg{display:block;margin:0 auto;color:#486b8c}
 #choose{font-size:16px;font-weight:600}
+.drop.loaded{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;padding:0;margin-top:-8px;background:none}
+.drop.loaded svg,.drop.loaded .sub{display:none}
+.drop.loaded #choose{font-size:var(--small);font-weight:500;padding-inline:0}
+#imageKeyLabel{font-size:15px;font-weight:600}
+#imageKeyBox .field{background:#fbfdfc}
+#imageKeyBox #imageKey{letter-spacing:.025em}
+#imageKeyBox:not([hidden])~.foot #qr{color:var(--blue);font-weight:600}
 small,.sub,#summary{font-size:var(--small);color:var(--sub);line-height:1.6}
 #summary:not(:empty){margin:10px 0 0;overflow-wrap:anywhere}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:var(--small);overflow-wrap:anywhere}
@@ -108,7 +115,6 @@ progress::-moz-progress-bar{background:var(--blue)}
 #toggleAdvanced[aria-expanded=true] svg{transform:rotate(90deg)}
 #advanced{margin-top:6px;padding-top:18px;min-width:0;border-top:1px solid var(--line)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
-.params .full{grid-column:1/-1}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
 #advanced .field{display:flex;min-height:46px}
@@ -213,7 +219,14 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 <div class="drop" id="drop" hidden>
 <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp,image/gif">
 <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 7h2m4 10h2"/></svg>
+<label id="imageKeyLabel" for="imageKey" hidden>密钥（Base32）</label>
 <button id="choose" class="link">选择二维码图片</button><p class="sub">可拖入或粘贴 PNG、JPEG、WebP、GIF 图片</p>
+</div>
+<div id="imageKeyBox" hidden>
+<div class="field">
+<input id="imageKey" type="password" placeholder="输入 Base32 密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="link" id="keyEye" aria-label="显示密钥">显示</button>
+</div>
 </div>
 <p id="summary"></p>
 <p id="feedback" role="status"></p>
@@ -248,13 +261,6 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 </div>
 </div>
 <div class="params" id="paramFields">
-<div class="full" id="imageKeyBox" hidden>
-<label for="imageKey">密钥（Base32）</label>
-<div class="field">
-<input id="imageKey" type="password" placeholder="输入 Base32 密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button class="link" id="keyEye" aria-label="显示密钥">显示</button>
-</div>
-</div>
 <label id="accountBox" hidden>账号名称<input id="imageAccount" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label id="issuerBox" hidden>发行方<input id="imageIssuer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
@@ -14274,6 +14280,8 @@ function readForm(){
  return o
 }
 function fillImageFields(c){
+ $('imageKeyBox').hidden=$('imageKeyLabel').hidden=!c
+ $('drop').classList.toggle('loaded',!!c)
  $('imageKey').value=c?new URL(c.uri).searchParams.get('secret'):''
  $('imageAccount').value=c?.username??''
  $('imageIssuer').value=c?.issuer??''
@@ -14377,7 +14385,7 @@ function setImageSource(value){
  $('imageLink').value=value
  maskImageFields()
  fillImageFields(null)
- for(const id of ['imageLinkBox','imageKeyBox','accountBox','issuerBox'])$(id).hidden=!value
+ for(const id of ['imageLinkBox','accountBox','issuerBox'])$(id).hidden=!value
  $('toggleAdvanced').hidden=mode==='image'&&!value
  $('choose').textContent=value?'更换二维码图片':'选择二维码图片'
  $('advancedLabel').textContent=value?'编辑参数':'高级参数'

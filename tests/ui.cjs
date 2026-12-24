@@ -156,6 +156,16 @@ async function wait(){
  const importQR=async value=>{context.sample=value;run('defaults();setImageSource(sample);parse()');await wait()}
  await importQR(uri)
  assert(!dom.toggleAdvanced.hidden)
+ assert.match(html,/id="drop"[^]*id="imageKeyBox"[^]*id="result"[^]*id="advanced"/)
+ assert(dom.advanced.hidden && !dom.imageKeyBox.hidden && !dom.imageKeyLabel.hidden)
+ assert.equal(dom.imageKey.value,key)
+ const newKey='JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
+ dom.imageKey.value=newKey;dom.imageKey.oninput();await wait()
+ assert(!dom.qr.hidden && dom.advanced.hidden)
+ assert.equal(new URL(await checkQR()).searchParams.get('secret'),newKey)
+ dom.cancel.onclick()
+ dom.imageKey.value=key;dom.imageKey.oninput();await wait()
+ assert(dom.qr.hidden)
  checkToggle()
  assert.equal(dom.imageLink.value,uri)
  assert.equal(dom.imageKey.value,key)
@@ -234,7 +244,7 @@ async function wait(){
  context.createImageBitmap=async file=>{decodedType=file.type;throw Error('test corrupt file')}
  assert(paste({files:[{type:'image/gif',size:1024}]}))
  await wait()
- assert.equal(dom.imageLink.value,'');assert.equal(dom.imageKey.value,'');assert(dom.imageLinkBox.hidden)
+ assert.equal(dom.imageLink.value,'');assert.equal(dom.imageKey.value,'');assert(dom.imageLinkBox.hidden && dom.imageKeyBox.hidden && dom.imageKeyLabel.hidden)
  assert.equal(decodedType,'image/gif');assert.match(dom.prompt.textContent,/图片读取失败/)
  decodedType=null
  await run("readImage({type:'image/gif',size:8388609})")

@@ -36,6 +36,8 @@ function readForm(){
  return o
 }
 function fillImageFields(c){
+ $('imageKeyBox').hidden=$('imageKeyLabel').hidden=!c
+ $('drop').classList.toggle('loaded',!!c)
  $('imageKey').value=c?new URL(c.uri).searchParams.get('secret'):''
  $('imageAccount').value=c?.username??''
  $('imageIssuer').value=c?.issuer??''
@@ -139,7 +141,7 @@ function setImageSource(value){
  $('imageLink').value=value
  maskImageFields()
  fillImageFields(null)
- for(const id of ['imageLinkBox','imageKeyBox','accountBox','issuerBox'])$(id).hidden=!value
+ for(const id of ['imageLinkBox','accountBox','issuerBox'])$(id).hidden=!value
  $('toggleAdvanced').hidden=mode==='image'&&!value
  $('choose').textContent=value?'更换二维码图片':'选择二维码图片'
  $('advancedLabel').textContent=value?'编辑参数':'高级参数'

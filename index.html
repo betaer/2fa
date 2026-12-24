@@ -36,7 +36,14 @@
 <div class="drop" id="drop" hidden>
 <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp,image/gif">
 <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 7h2m4 10h2"/></svg>
+<label id="imageKeyLabel" for="imageKey" hidden>密钥（Base32）</label>
 <button id="choose" class="link">选择二维码图片</button><p class="sub">可拖入或粘贴 PNG、JPEG、WebP、GIF 图片</p>
+</div>
+<div id="imageKeyBox" hidden>
+<div class="field">
+<input id="imageKey" type="password" placeholder="输入 Base32 密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="link" id="keyEye" aria-label="显示密钥">显示</button>
+</div>
 </div>
 <p id="summary"></p>
 <p id="feedback" role="status"></p>
@@ -71,13 +78,6 @@
 </div>
 </div>
 <div class="params" id="paramFields">
-<div class="full" id="imageKeyBox" hidden>
-<label for="imageKey">密钥（Base32）</label>
-<div class="field">
-<input id="imageKey" type="password" placeholder="输入 Base32 密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button class="link" id="keyEye" aria-label="显示密钥">显示</button>
-</div>
-</div>
 <label id="accountBox" hidden>账号名称<input id="imageAccount" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label id="issuerBox" hidden>发行方<input id="imageIssuer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>

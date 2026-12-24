@@ -62,6 +62,13 @@ input::placeholder{color:#687a73;opacity:1;font-size:15px}
 .drop{text-align:center;border:1px dashed #a8bebb;background:#fbfdfc;padding:20px 12px}
 .drop svg{display:block;margin:0 auto;color:#486b8c}
 #choose{font-size:16px;font-weight:600}
+.drop.loaded{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;padding:0;margin-top:-8px;background:none}
+.drop.loaded svg,.drop.loaded .sub{display:none}
+.drop.loaded #choose{font-size:var(--small);font-weight:500;padding-inline:0}
+#imageKeyLabel{font-size:15px;font-weight:600}
+#imageKeyBox .field{background:#fbfdfc}
+#imageKeyBox #imageKey{letter-spacing:.025em}
+#imageKeyBox:not([hidden])~.foot #qr{color:var(--blue);font-weight:600}
 small,.sub,#summary{font-size:var(--small);color:var(--sub);line-height:1.6}
 #summary:not(:empty){margin:10px 0 0;overflow-wrap:anywhere}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:var(--small);overflow-wrap:anywhere}
@@ -100,7 +107,6 @@ progress::-moz-progress-bar{background:var(--blue)}
 #toggleAdvanced[aria-expanded=true] svg{transform:rotate(90deg)}
 #advanced{margin-top:6px;padding-top:18px;min-width:0;border-top:1px solid var(--line)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
-.params .full{grid-column:1/-1}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
 #advanced .field{display:flex;min-height:46px}
