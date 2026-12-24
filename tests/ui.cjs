@@ -22,7 +22,7 @@ function testCanvas(){
   raster={width:canvas.width,height:canvas.height,data:new Uint8ClampedArray(canvas.width*canvas.height*4)}
   return ctx
  }
- canvas.toDataURL=type=>'data:'+type+';base64,'
+ canvas.toBlob=(cb,type)=>{assert.equal(type,'image/png');cb(new Blob([raster.data],{type}))}
  return canvas
 }
 const listeners={},modes=['text','image','multi'].map(mode=>({...el(),dataset:{mode}}))
@@ -71,24 +71,38 @@ async function wait(){
  assert.equal(dom.code.textContent,'9428 7082')
  assert.match(html,/<a id="downloadQR"[^>]*download="2FA-betaer\.github\.io\.png" hidden>/)
  const noDownload=()=>{assert(dom.downloadQR.hidden);assert.equal(dom.downloadQR.href,undefined)}
- const checkQR=()=>{
-  dom.qr.onclick();assert(dom.modal.open);noDownload();dom.confirm.onclick()
+ const checkQR=async()=>{
+  dom.qr.onclick();assert(dom.modal.open);noDownload();await dom.confirm.onclick()
   assert(!dom.downloadQR.hidden)
   assert.equal(dom.downloadQR.href,dom.qrImage.src)
-  assert(dom.qrImage.src.startsWith('data:image/png;'))
+  assert(dom.qrImage.src.startsWith('blob:'))
+  const {width,data}=raster
+  const margin=6*8
+  for(let y=0;y<width;y++){
+   const sides=y<margin||y>=width-margin?width:margin
+   const line=data.subarray(4*y*width,4*(y+1)*width)
+   assert(line.subarray(0,sides*4).every(c=>c===255))
+   assert(line.subarray(-sides*4).every(c=>c===255))
+  }
+  assert.equal(data[(margin*width+margin)*4],0)
   const uri=run('one.config.uri')
   assert.equal(context.jsQR(raster.data,raster.width,raster.height).data,uri)
   return uri
  }
- assert.equal(new URL(checkQR()).pathname,'/betaer.github.io')
+ assert.equal(new URL(await checkQR()).pathname,'/betaer.github.io')
+ const lastURL=dom.downloadQR.href
  dom.cancel.onclick();noDownload()
+ assert.equal(require('node:buffer').resolveObjectURL(lastURL),undefined)
+ dom.qr.onclick()
+ const pendingQR=dom.confirm.onclick()
+ dom.cancel.onclick();await pendingQR;noDownload()
  const uri='otpauth://totp/Alice?secret='+key+'&issuer=Example&digits=8'
  dom.secret.value=uri;dom.secret.oninput();run('parse()');await wait()
  assert.equal(new URL(run('one.config.uri')).searchParams.get('issuer'),'Example')
  dom.digits.value='7';dom.digits.oninput();await wait()
  assert.equal(run('one.config.username'),'Alice')
  assert.equal(run('one.config.issuer'),'Example')
- assert.equal(new URL(checkQR()).pathname,'/Example:Alice')
+ assert.equal(new URL(await checkQR()).pathname,'/Example:Alice')
  dom.clear.onclick();assert(dom.copy.disabled);assert(!dom.modal.open);noDownload()
  const put=async s=>{dom.secret.value=s;dom.secret.oninput();run('parse()');await wait()}
  await put('otpauth://hotp/User?secret='+key+'&counter=0&digits=7')
@@ -123,7 +137,7 @@ async function wait(){
  dom.digits.value='6';dom.digits.oninput();await wait()
  assert(!dom.qr.hidden);assert.equal(dom.qr.textContent,'重新生成二维码')
  assert.equal(dom.code.textContent,'287 082')
- const edited=new URL(checkQR())
+ const edited=new URL(await checkQR())
  assert.equal(edited.searchParams.get('digits'),'6')
  assert.equal(edited.pathname,'/Example:Alice')
  dom.cancel.onclick()
@@ -136,7 +150,7 @@ async function wait(){
  await importQR('otpauth://hotp/User?secret='+key+'&counter=0')
  assert(dom.qr.hidden)
  dom.advance.onclick();await wait()
- assert(!dom.qr.hidden);assert.equal(new URL(checkQR()).searchParams.get('counter'),'1')
+ assert(!dom.qr.hidden);assert.equal(new URL(await checkQR()).searchParams.get('counter'),'1')
  dom.cancel.onclick()
  dom.restore.onclick();await wait()
  assert(dom.qr.hidden)

@@ -65,6 +65,7 @@ function clearCopy(){
  $('copy').textContent='复制验证码'
  for(const row of accounts)row.copy.textContent='复制'
 }
+let qrUrl=null
 function closeModal(){
  clearTimeout(qrTimer)
  if($('modal').open)$('modal').close()
@@ -72,6 +73,8 @@ function closeModal(){
  $('downloadQR').removeAttribute('href')
  $('qrImage').removeAttribute('src')
  $('qrImage').hidden=true
+ if(qrUrl)URL.revokeObjectURL(qrUrl)
+ qrUrl=null
  $('confirm').onclick=null
 }
 function conceal(){
@@ -265,7 +268,7 @@ function addRow(){
  switchMode('multi')
 }
 function qrPng(qr){
- const cell=8,margin=cell*4
+ const cell=8,margin=cell*6
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=qr.getModuleCount()*cell+2*margin
  const ctx=canvas.getContext('2d')
@@ -273,7 +276,7 @@ function qrPng(qr){
  ctx.fillRect(0,0,canvas.width,canvas.height)
  ctx.translate(margin,margin)
  qr.renderTo2dContext(ctx,cell)
- return canvas.toDataURL('image/png')
+ return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
 }
 function ask(clear){
  const row=one
@@ -283,15 +286,21 @@ function ask(clear){
  $('cancel').textContent='取消'
  $('confirm').hidden=false
  $('confirm').textContent=clear?'确认清空':'确认显示'
- $('confirm').onclick=()=>{
+ $('confirm').disabled=false
+ const confirm=async()=>{
   if(clear){accounts=[];$('list').replaceChildren();switchMode('multi');return}
   if(row!==one)return closeModal()
   try{
    const qr=qrcode(0,'M')
    qr.addData(row.config.uri);qr.make()
-   $('qrImage').src=qrPng(qr)
+   $('confirm').disabled=true
+   const png=await qrPng(qr)
+   if($('confirm').onclick!==confirm||row!==one||document.hidden)return
+   if(!png)throw Error('PNG')
+   qrUrl=URL.createObjectURL(png)
+   $('qrImage').src=qrUrl
    $('qrImage').hidden=false
-   $('downloadQR').href=$('qrImage').src
+   $('downloadQR').href=qrUrl
    $('downloadQR').hidden=false
    $('question').textContent='绑定二维码'
    const extension=special(row.config.type)||row.config.digits===7||row.config.algorithm.startsWith('GOST')
@@ -300,6 +309,7 @@ function ask(clear){
    qrTimer=setTimeout(closeModal,30000)
   }catch{closeModal();error('配置过长或无法生成二维码。')}
  }
+ $('confirm').onclick=confirm
  $('modal').showModal()
 }
 async function readImage(file){
