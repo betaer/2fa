@@ -108,14 +108,16 @@ progress::-moz-progress-bar{background:var(--blue)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
-#advanced .field{display:flex;align-items:flex-start;height:auto;min-height:46px}
+#imageLinkBox{margin-top:16px}
+#paramFields[hidden]+#imageLinkBox{margin-top:0}
+#imageLinkBox .field{position:relative;height:auto;min-height:46px;padding:0}
+#imageLink,#linkEditor{display:block;width:100%;padding-inline:13px 64px}
 #linkEditor{
-  flex:1;min-width:0;width:100%;min-height:94px;max-height:262px;
-  border:0;padding:11px 0;outline:none;background:transparent;color:inherit;
+  min-height:94px;max-height:262px;
+  border:0;padding-block:11px;outline:none;background:transparent;color:inherit;
   font:inherit;line-height:1.5;overflow-wrap:anywhere;resize:vertical;field-sizing:content;
 }
-#advanced .field button{font-size:var(--small)}
-#imageLinkBox{margin-bottom:16px}
+#linkEye{position:absolute;top:0;right:6px;width:48px;padding:0;font-size:var(--small)}
 .params select{
   appearance:none;padding-right:34px;
   background-image:linear-gradient(45deg,transparent 50%,#54675f 50%),linear-gradient(135deg,#54675f 50%,transparent 50%);

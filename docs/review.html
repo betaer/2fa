@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-GBf8+YTgYM9HTEjj+ZKlJsFlSwnOBhhKfBzccvEGO7Y='; style-src 'sha256-MZM5HvxOthOYDM4p4jnrvk61ljYGDZg7Gi/nReW3BHU='; img-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-GBf8+YTgYM9HTEjj+ZKlJsFlSwnOBhhKfBzccvEGO7Y='; style-src 'sha256-Vm+ytZg2JR0o/P5Onw584rPpdrbK9pAo+y2tDi6blVE='; img-src blob:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>:root{
   --ink:#172721;
@@ -116,14 +116,16 @@ progress::-moz-progress-bar{background:var(--blue)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
-#advanced .field{display:flex;align-items:flex-start;height:auto;min-height:46px}
+#imageLinkBox{margin-top:16px}
+#paramFields[hidden]+#imageLinkBox{margin-top:0}
+#imageLinkBox .field{position:relative;height:auto;min-height:46px;padding:0}
+#imageLink,#linkEditor{display:block;width:100%;padding-inline:13px 64px}
 #linkEditor{
-  flex:1;min-width:0;width:100%;min-height:94px;max-height:262px;
-  border:0;padding:11px 0;outline:none;background:transparent;color:inherit;
+  min-height:94px;max-height:262px;
+  border:0;padding-block:11px;outline:none;background:transparent;color:inherit;
   font:inherit;line-height:1.5;overflow-wrap:anywhere;resize:vertical;field-sizing:content;
 }
-#advanced .field button{font-size:var(--small)}
-#imageLinkBox{margin-bottom:16px}
+#linkEye{position:absolute;top:0;right:6px;width:48px;padding:0;font-size:var(--small)}
 .params select{
   appearance:none;padding-right:34px;
   background-image:linear-gradient(45deg,transparent 50%,#54675f 50%),linear-gradient(135deg,#54675f 50%,transparent 50%);
@@ -262,14 +264,6 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 </div>
 </div>
 <div id="advanced" hidden>
-<div id="imageLinkBox" hidden>
-<label id="linkLabel" for="imageLink">配置链接</label>
-<div class="field">
-<input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
-<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
-<button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
-</div>
-</div>
 <div class="params" id="paramFields">
 <label id="accountBox" hidden>账号名称<input id="imageAccount" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label id="issuerBox" hidden>发行方<input id="imageIssuer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
@@ -278,6 +272,14 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 <label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
 <label id="periodBox">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
 <label id="counterBox" hidden>计数器<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
+</div>
+<div id="imageLinkBox" hidden>
+<label id="linkLabel" for="imageLink">配置链接</label>
+<div class="field">
+<input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
+<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
+<button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
+</div>
 </div>
 <div class="paramFoot"><p id="hint" class="sub"></p>
 <div class="tools" id="paramActions">

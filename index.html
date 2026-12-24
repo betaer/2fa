@@ -70,14 +70,6 @@
 </div>
 </div>
 <div id="advanced" hidden>
-<div id="imageLinkBox" hidden>
-<label id="linkLabel" for="imageLink">配置链接</label>
-<div class="field">
-<input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
-<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
-<button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
-</div>
-</div>
 <div class="params" id="paramFields">
 <label id="accountBox" hidden>账号名称<input id="imageAccount" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
 <label id="issuerBox" hidden>发行方<input id="imageIssuer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
@@ -86,6 +78,14 @@
 <label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
 <label id="periodBox">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
 <label id="counterBox" hidden>计数器<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
+</div>
+<div id="imageLinkBox" hidden>
+<label id="linkLabel" for="imageLink">配置链接</label>
+<div class="field">
+<input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
+<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
+<button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
+</div>
 </div>
 <div class="paramFoot"><p id="hint" class="sub"></p>
 <div class="tools" id="paramActions">
