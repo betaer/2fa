@@ -2,6 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{createH
 const html=fs.readFileSync('docs/review.html','utf8')
 const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(name,value){this[name]=value},prepend(node){this.children.unshift(node)},removeAttribute(name){delete this[name]},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
 const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],el()]))
+for(const [,tag,id] of html.matchAll(/<(input|select) [^>]*?id="(\w+)"/g))dom[id].tagName=tag.toUpperCase()
 // Capture the actual QR raster before the browser encodes it as PNG.
 let raster
 function testCanvas(){
@@ -26,13 +27,23 @@ function testCanvas(){
  return canvas
 }
 const listeners={},modes=['text','image','multi'].map(mode=>({...el(),dataset:{mode}}))
-const document={createElement:tag=>tag==='canvas'?testCanvas():el(),querySelectorAll:()=>modes,getElementById:id=>dom[id],addEventListener(k,v){listeners[k]=v}}
+const document={createElement:tag=>tag==='canvas'?testCanvas():el(),querySelectorAll:()=>modes,getElementById:id=>dom[id],addEventListener(k,v,capture){listeners[capture?'capture:'+k:k]=v}}
 let copied,now=59000
 const context=vm.createContext({document,window:document,navigator:{clipboard:{async writeText(v){copied=v}}},URL,URLSearchParams,crypto,Date:{now:()=>now},setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{}})
 const run=x=>vm.runInContext(x,context)
 for(const x of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){
  assert(html.includes("'sha256-"+createHash('sha256').update(x[1]).digest('base64')+"'"))
  run(x[1])
+}
+// Simulate the document capture handler, target, then bubbling paste handler.
+const imageFile={type:'image/png',size:1024}
+function paste({target={},text='',files=[],cancelled=false}={}){
+ const e={target,defaultPrevented:cancelled,preventDefault(){this.defaultPrevented=true},
+  clipboardData:{files,getData:type=>type==='text/plain'?text:''}}
+ listeners['capture:paste'](e)
+ target.onpaste?.(e)
+ listeners.paste(e)
+ return e.defaultPrevented
 }
 async function wait(){
  for(let i=0;i<100;i++){
@@ -61,7 +72,19 @@ async function wait(){
  assert.match(dom.prompt.textContent,/粘贴密钥/)
  assert(!dom.issuer && !dom.username)
  const key='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
- dom.secret.value=key;run('parse()');await wait()
+ assert(!paste({files:[imageFile]}))
+ assert.equal(run('mode'),'text')
+ assert(!paste({target:dom.secret,files:[imageFile],text:key}))
+ assert.equal(run('mode'),'text')
+ assert(!paste({text:'unrelated clipboard text'}))
+ assert(!paste({text:key+'\n'+key}))
+ assert.equal(dom.secret.value,'')
+ assert(paste({files:[imageFile],text:key}))
+ run('parse()');await wait()
+ assert.equal(dom.secret.value,key)
+ assert(!paste({text:'other',files:[imageFile]}))
+ assert.equal(dom.secret.value,key)
+ assert.equal(run('mode'),'text')
  assert(!dom.generated.hidden && dom.empty.hidden)
  assert.equal(dom.code.textContent,'287 082');assert.match(dom.time.textContent,/1 秒/)
  await dom.copy.onclick();assert.equal(copied,'287082')
@@ -140,6 +163,16 @@ async function wait(){
  assert.equal(dom.imageAccount.value,'Alice')
  assert.equal(dom.imageLink.type,'password')
  assert.equal(dom.imageKey.type,'password')
+ for(const target of [dom.imageKey,dom.imageLink,dom.imageAccount,dom.imageIssuer,dom.period]){
+  assert(!paste({target,text:'edited',files:[imageFile]}))
+  assert(!paste({target,files:[imageFile]}))
+ }
+ paste({cancelled:true,files:[imageFile]})
+ assert.equal(dom.imageLink.value,uri)
+ assert(!paste({target:{isContentEditable:true},files:[imageFile]}))
+ assert(!paste({files:[{type:'application/pdf'}]}))
+ assert(!paste({files:[imageFile],text:key}))
+ assert.equal(dom.imageLink.value,uri)
  dom.linkEye.onclick();dom.keyEye.onclick()
  assert.equal(dom.imageLink.type,'text');assert.equal(dom.imageKey.type,'text')
  dom.toggleAdvanced.onclick()
@@ -199,7 +232,8 @@ async function wait(){
  assert(dom.qr.hidden)
  let decodedType
  context.createImageBitmap=async file=>{decodedType=file.type;throw Error('test corrupt file')}
- await run("readImage({type:'image/gif',size:1024})")
+ assert(paste({files:[{type:'image/gif',size:1024}]}))
+ await wait()
  assert.equal(dom.imageLink.value,'');assert.equal(dom.imageKey.value,'');assert(dom.imageLinkBox.hidden)
  assert.equal(decodedType,'image/gif');assert.match(dom.prompt.textContent,/图片读取失败/)
  decodedType=null
@@ -207,6 +241,10 @@ async function wait(){
  assert.equal(decodedType,null);assert.match(dom.prompt.textContent,/8 MiB/)
  modes[2].onclick();checkToggle();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
  assert.equal(run('accounts[0].value'),'287082')
+ assert(!paste({files:[imageFile]}))
+ assert(!paste({target:dom.name,files:[imageFile],text:'Account'}))
+ assert.equal(run('mode'),'multi')
+ assert.equal(run('accounts.length'),1)
  dom.secret.value=key;run('parse()');dom.add.onclick();assert.equal(run('accounts.length'),1);assert.match(dom.feedback.textContent,/已经/)
  const previous=dom.list.children[0]
  await put('otpauth://hotp/Second?secret='+key+'&counter=0')
@@ -218,5 +256,5 @@ async function wait(){
  dom.reset.onclick();noDownload();dom.confirm.onclick();assert.equal(run('accounts.length'),0)
  modes[0].onclick();dom.secret.value=key;run('parse()');dom.clear.onclick();await wait();assert(dom.copy.disabled);assert.equal(dom.code.textContent,'');assert(dom.generated.hidden);assert.equal(dom.result.dataset.state,'idle')
  dom.secret.value=key;run('parse()');await wait();now+=300001;run('tick()');assert.equal(dom.secret.value,'')
- console.log('PASS: script hashes, 6/8-digit RFC, clipboard, rollover, edited QR roundtrip, masked fields, restore, bad input, mode changes, accounts, pending clear, idle expiry')
+ console.log('PASS: paste mode isolation, mixed clipboard, script hashes, 6/8-digit RFC, clipboard, rollover, edited QR roundtrip, masked fields, restore, bad input, mode changes, accounts, pending clear, idle expiry')
 })().catch(e=>{console.error(e);process.exitCode=1})

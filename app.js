@@ -362,6 +362,7 @@ function ask(clear){
  $('confirm').onclick=confirm
  $('modal').showModal()
 }
+const imageType=/^image\/(png|jpeg|webp|gif)$/
 async function readImage(file){
  if(!file||mode!=='image'||!supported)return
  invalidate()
@@ -370,7 +371,7 @@ async function readImage(file){
  setAdvanced(false)
  setImageSource('')
  $('reset').hidden=false
- if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
+ if(!imageType.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
  resultState('busy','正在识别二维码…')
  let bitmap
  try{
@@ -452,12 +453,27 @@ for(const id of [...fields,'imageKey','imageAccount','imageIssuer'])$(id).oninpu
 $('choose').onclick=()=>$('file').click()
 $('file').onchange=()=>{readImage($('file').files[0]);$('file').value=''}
 document.addEventListener('paste',e=>{
- const file=e.clipboardData?.files?.[0]
- if(file&&mode!=='multi'){
+ // Keep native paste in every input, including the decoded QR editor.
+ const target=e.target
+ if(e.defaultPrevented||$('modal').open||!supported||mode==='multi'||
+    target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName))return
+ const data=e.clipboardData
+ if(!data)return
+ const text=data.getData('text/plain').trim()
+ if(mode==='text'){
+  // Page-level paste only accepts a recognized config into an empty field.
+  if(!text||$('secret').value)return
+  try{parseSecret(text)}catch{return}
   e.preventDefault()
-  if(mode!=='image')switchMode('image')
-  readImage(file)
+  $('secret').value=text
+  $('secret').oninput()
+  $('secret').focus()
+  return
  }
+ const file=data.files?.[0]
+ if(mode!=='image'||text||!file||!imageType.test(file.type))return
+ e.preventDefault()
+ readImage(file)
 })
 document.addEventListener('dragover',e=>e.preventDefault())
 document.addEventListener('drop',e=>{
