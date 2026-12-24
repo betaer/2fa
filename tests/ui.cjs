@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{createHash}=require('crypto')
 const html=fs.readFileSync('docs/review.html','utf8')
-const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(){},removeAttribute(){},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
+const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(){},removeAttribute(name){delete this[name]},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
 const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],el()]))
 // Capture the actual QR raster before the browser encodes it as PNG.
 let raster
@@ -57,15 +57,19 @@ async function wait(){
  assert.notEqual(dom.code.textContent,'287 082');assert.equal(copied,'287082')
  dom.digits.value='8';now=59000;dom.digits.oninput();await wait()
  assert.equal(dom.code.textContent,'9428 7082')
+ assert.match(html,/<a id="downloadQR"[^>]*download="2FA-betaer\.github\.io\.png" hidden>/)
+ const noDownload=()=>{assert(dom.downloadQR.hidden);assert.equal(dom.downloadQR.href,undefined)}
  const checkQR=()=>{
-  dom.qr.onclick();assert(dom.modal.open);dom.confirm.onclick()
+  dom.qr.onclick();assert(dom.modal.open);noDownload();dom.confirm.onclick()
+  assert(!dom.downloadQR.hidden)
+  assert.equal(dom.downloadQR.href,dom.qrImage.src)
   assert(dom.qrImage.src.startsWith('data:image/png;'))
   const uri=run('one.config.uri')
   assert.equal(context.jsQR(raster.data,raster.width,raster.height).data,uri)
   return uri
  }
  assert.equal(new URL(checkQR()).pathname,'/betaer.github.io')
- dom.cancel.onclick()
+ dom.cancel.onclick();noDownload()
  const uri='otpauth://totp/Alice?secret='+key+'&issuer=Example&digits=8'
  dom.secret.value=uri;dom.secret.oninput();run('parse()');await wait()
  assert.equal(new URL(run('one.config.uri')).searchParams.get('issuer'),'Example')
@@ -73,7 +77,7 @@ async function wait(){
  assert.equal(run('one.config.username'),'Alice')
  assert.equal(run('one.config.issuer'),'Example')
  assert.equal(new URL(checkQR()).pathname,'/Example:Alice')
- dom.clear.onclick();assert(dom.copy.disabled);assert(!dom.modal.open)
+ dom.clear.onclick();assert(dom.copy.disabled);assert(!dom.modal.open);noDownload()
  const put=async s=>{dom.secret.value=s;dom.secret.oninput();run('parse()');await wait()}
  await put('otpauth://hotp/User?secret='+key+'&counter=0&digits=7')
  assert.equal(dom.code.textContent,'475 5224')
@@ -109,7 +113,7 @@ async function wait(){
  modes[2].onclick();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
  assert.equal(run('accounts[0].value'),'287082')
  dom.secret.value=key;run('parse()');dom.add.onclick();assert.equal(run('accounts.length'),1);assert.match(dom.feedback.textContent,/已经/)
- dom.reset.onclick();dom.confirm.onclick();assert.equal(run('accounts.length'),0)
+ dom.reset.onclick();noDownload();dom.confirm.onclick();assert.equal(run('accounts.length'),0)
  modes[0].onclick();dom.secret.value=key;run('parse()');dom.clear.onclick();await wait();assert(dom.copy.disabled);assert.equal(dom.code.textContent,'');assert(dom.generated.hidden);assert.equal(dom.result.dataset.state,'idle')
  dom.secret.value=key;run('parse()');await wait();now+=300001;run('tick()');assert.equal(dom.secret.value,'')
  console.log('PASS: script hashes, 6/8-digit RFC, clipboard, rollover, QR roundtrip, bad input, mode changes, accounts, pending clear, idle expiry')

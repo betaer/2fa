@@ -23,7 +23,7 @@ button,select,summary{cursor:pointer}
 button{border:1px solid transparent;min-height:44px;padding:8px 13px;background:none;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap}
 button:hover:enabled{background:#f0f5fb;color:var(--blue)}
 button:disabled{opacity:.52;cursor:default}
-button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
+button:focus-visible,#downloadQR:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
 .choice{margin:9px auto 0;width:calc(100% - 20px);padding:12px}
 .choice span{font:12px var(--mono);color:var(--sub)}
 .choice[aria-pressed=true]{color:var(--blue);background:#eef4ff;border-color:#d6e5ff}
@@ -52,7 +52,7 @@ summary{width:max-content;line-height:44px}
 #result[data-state="error"] svg{display:none}
 @media(max-width:560px){#empty{flex-direction:column;text-align:center;font-size:14px;gap:8px;min-height:92px}}
 .primary{background:var(--blue);color:white;padding:11px 22px}
-.primary:hover:enabled{color:white;background:#0648bf}
+.primary:hover:enabled,#downloadQR:hover{color:white;background:#0648bf}
 .primary:disabled{opacity:1;background:#dbe5f6;color:#536887}
 progress{display:block;border:0;height:5px;width:100%;appearance:none;background:#dfe7f3;border-radius:7px;overflow:hidden;accent-color:var(--blue)}
 progress::-webkit-progress-bar{background:#dfe7f3}
@@ -75,6 +75,8 @@ progress::-moz-progress-bar{background:var(--blue)}
 #name{border-bottom:1px solid var(--line);margin-bottom:14px}
 #name:focus{border-color:var(--blue)}
 dialog{width:min(92%,390px);color:inherit;padding:24px}
+#downloadQR{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none;white-space:nowrap;min-height:44px;padding:10px 16px}
+dialog img+.row{margin-top:12px}
 dialog::backdrop{background:#10211b66}
 dialog p{margin:12px 0;color:var(--sub)}
 dialog img{display:block;margin:auto;width:min(100%,270px);image-rendering:pixelated}

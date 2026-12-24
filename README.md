@@ -25,7 +25,7 @@ https://betaer.github.io/2fa/
 - **兼容性** [RFC 4226 §5.3](https://www.rfc-editor.org/rfc/rfc4226.html#section-5.3) 允许 7 位，[Google Key URI](https://github.com/google/google-authenticator/wiki/Key-Uri-Format) 列出 6 和 8 位。GOST、Steam 和 Battle.net 使用扩展配置，其他验证器未必能识别。没有平台登录、提取密钥、推送确认或恢复功能。
 - **本机处理** 页面不主动上报、不加载第三方网络脚本、不写本地存储。切到后台时遮挡验证码，连续 5 分钟无操作或刷新会清空。托管方仍可能记录访问元数据。扩展、剪贴板和截图可能留存敏感信息。绑定二维码等同于长期密钥。低于 10 字节的密钥会被拒绝，10–15 字节仅允许取码。
 
-新生成的绑定二维码为 PNG 格式。导出时，缺少账号名称的配置默认显示为 `betaer.github.io`。原有账号名称和发行方会保留，显示名称不参与验证码计算。
+确认显示二维码后，点击「下载 PNG」即可将图片保存到本地，默认文件名为 `2FA-betaer.github.io.png`。图片含完整密钥，收起二维码不会删除已下载的文件。导出时，缺少账号名称的配置默认显示为 `betaer.github.io`。原有账号名称和发行方会保留，显示名称不参与验证码计算。
 
 ## 开发与自托管
 

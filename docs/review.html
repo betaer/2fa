@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-f2eHtsEWdYaG7Bb8z+lLPdabjKV8lhXE5gLgfEfk8hs='; style-src 'sha256-XiZs4FAco5P/kAa0EWl8oym2cgCDhkGEgMRUc/QCReE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-DuDJVcOFvYtowzbKJgiUiCraTDby2dnH1e1SjCUV+Js='; style-src 'sha256-UCOBnrFRYQOce4BAk+I9IM/2MuTc6nRjNi4pCdhyk+c='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -31,7 +31,7 @@ button,select,summary{cursor:pointer}
 button{border:1px solid transparent;min-height:44px;padding:8px 13px;background:none;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap}
 button:hover:enabled{background:#f0f5fb;color:var(--blue)}
 button:disabled{opacity:.52;cursor:default}
-button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
+button:focus-visible,#downloadQR:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
 .choice{margin:9px auto 0;width:calc(100% - 20px);padding:12px}
 .choice span{font:12px var(--mono);color:var(--sub)}
 .choice[aria-pressed=true]{color:var(--blue);background:#eef4ff;border-color:#d6e5ff}
@@ -60,7 +60,7 @@ summary{width:max-content;line-height:44px}
 #result[data-state="error"] svg{display:none}
 @media(max-width:560px){#empty{flex-direction:column;text-align:center;font-size:14px;gap:8px;min-height:92px}}
 .primary{background:var(--blue);color:white;padding:11px 22px}
-.primary:hover:enabled{color:white;background:#0648bf}
+.primary:hover:enabled,#downloadQR:hover{color:white;background:#0648bf}
 .primary:disabled{opacity:1;background:#dbe5f6;color:#536887}
 progress{display:block;border:0;height:5px;width:100%;appearance:none;background:#dfe7f3;border-radius:7px;overflow:hidden;accent-color:var(--blue)}
 progress::-webkit-progress-bar{background:#dfe7f3}
@@ -83,6 +83,8 @@ progress::-moz-progress-bar{background:var(--blue)}
 #name{border-bottom:1px solid var(--line);margin-bottom:14px}
 #name:focus{border-color:var(--blue)}
 dialog{width:min(92%,390px);color:inherit;padding:24px}
+#downloadQR{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none;white-space:nowrap;min-height:44px;padding:10px 16px}
+dialog img+.row{margin-top:12px}
 dialog::backdrop{background:#10211b66}
 dialog p{margin:12px 0;color:var(--sub)}
 dialog img{display:block;margin:auto;width:min(100%,270px);image-rendering:pixelated}
@@ -189,7 +191,13 @@ input::placeholder{font-size:13px}
 </main>
 <dialog id="modal" aria-labelledby="question">
 <h2 id="question"></h2><p id="warning"></p><img id="qrImage" hidden alt="绑定二维码">
-<div class="row"><button id="cancel">取消</button><button id="confirm" class="primary">确认显示</button></div>
+<div class="row">
+<button id="cancel">取消</button>
+<button id="confirm" class="primary">确认显示</button>
+<a id="downloadQR" class="primary" download="2FA-betaer.github.io.png" hidden>
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+下载 PNG</a>
+</div>
 </dialog>
 <script>//---------------------------------------------------------------------
 //
@@ -14210,6 +14218,8 @@ function clearCopy(){
 function closeModal(){
  clearTimeout(qrTimer)
  if($('modal').open)$('modal').close()
+ $('downloadQR').hidden=true
+ $('downloadQR').removeAttribute('href')
  $('qrImage').removeAttribute('src')
  $('qrImage').hidden=true
  $('confirm').onclick=null
@@ -14420,9 +14430,11 @@ function ask(clear){
    qr.addData(row.config.uri);qr.make()
    $('qrImage').src=qrPng(qr)
    $('qrImage').hidden=false
+   $('downloadQR').href=$('qrImage').src
+   $('downloadQR').hidden=false
    $('question').textContent='绑定二维码'
    const extension=special(row.config.type)||row.config.digits===7||row.config.algorithm.startsWith('GOST')
-   $('warning').textContent=(extension?'部分验证器不支持此格式，请核对导入结果。':'请用自己的验证器扫描。')+'30 秒后自动收起。'
+   $('warning').textContent=(extension?'部分验证器不支持此格式，请核对导入结果。':'')+'二维码将在 30 秒后收起。图片含完整密钥，请妥善保管。'
    $('confirm').hidden=true;$('cancel').textContent='收起'
    qrTimer=setTimeout(closeModal,30000)
   }catch{closeModal();error('配置过长或无法生成二维码。')}

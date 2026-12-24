@@ -73,7 +73,13 @@
 </main>
 <dialog id="modal" aria-labelledby="question">
 <h2 id="question"></h2><p id="warning"></p><img id="qrImage" hidden alt="绑定二维码">
-<div class="row"><button id="cancel">取消</button><button id="confirm" class="primary">确认显示</button></div>
+<div class="row">
+<button id="cancel">取消</button>
+<button id="confirm" class="primary">确认显示</button>
+<a id="downloadQR" class="primary" download="2FA-betaer.github.io.png" hidden>
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+下载 PNG</a>
+</div>
 </dialog>
 <script src="qr.js"></script>
 <script src="vendor/jsQR.js"></script>

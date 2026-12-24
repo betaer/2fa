@@ -61,6 +61,8 @@ function clearCopy(){
 function closeModal(){
  clearTimeout(qrTimer)
  if($('modal').open)$('modal').close()
+ $('downloadQR').hidden=true
+ $('downloadQR').removeAttribute('href')
  $('qrImage').removeAttribute('src')
  $('qrImage').hidden=true
  $('confirm').onclick=null
@@ -271,9 +273,11 @@ function ask(clear){
    qr.addData(row.config.uri);qr.make()
    $('qrImage').src=qrPng(qr)
    $('qrImage').hidden=false
+   $('downloadQR').href=$('qrImage').src
+   $('downloadQR').hidden=false
    $('question').textContent='绑定二维码'
    const extension=special(row.config.type)||row.config.digits===7||row.config.algorithm.startsWith('GOST')
-   $('warning').textContent=(extension?'部分验证器不支持此格式，请核对导入结果。':'请用自己的验证器扫描。')+'30 秒后自动收起。'
+   $('warning').textContent=(extension?'部分验证器不支持此格式，请核对导入结果。':'')+'二维码将在 30 秒后收起。图片含完整密钥，请妥善保管。'
    $('confirm').hidden=true;$('cancel').textContent='收起'
    qrTimer=setTimeout(closeModal,30000)
   }catch{closeModal();error('配置过长或无法生成二维码。')}
