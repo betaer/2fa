@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>2FA 动态验证码</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#0b56df"/><circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.8" stroke-dasharray="55 21" transform="rotate(-90 20 20)"/><path d="M20 12v8l6 3" stroke="#b7f24a" fill="none" stroke-width="3.5" stroke-linecap="round"/></svg><h1>2FA 动态验证码</h1></div>
+<span class="local">仅本机计算</span>
+</div></header>
+<main class="wrap">
+<nav aria-label="选择方式">
+<h2 class="head"><b>1</b>选择方式</h2>
+<button class="choice" data-mode="text" aria-pressed="true">密钥 / 链接<span>Text</span></button>
+<button class="choice" data-mode="image" aria-pressed="false">二维码图片<span>Image</span></button>
+<button class="choice" data-mode="multi" aria-pressed="false">临时多账号<span>Session</span></button>
+</nav>
+<article>
+<div class="head row"><h2><b>2</b>导入配置</h2><small>刷新后清空</small></div>
+<div class="body">
+<noscript>请启用 JavaScript 后使用。</noscript>
+<input id="name" hidden aria-label="账号备注" placeholder="账号备注（选填）" maxlength="40" autocomplete="off" spellcheck="false">
+<div class="field" id="field">
+<input id="secret" type="password" aria-label="设置密钥或配置链接" placeholder="粘贴密钥或配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+<button class="link" id="eye" hidden>显示</button><button class="link" id="clear" hidden>清空</button>
+</div>
+<div class="drop" id="drop" hidden>
+<input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp">
+<button id="choose" class="link">选择二维码图片</button><p class="sub">也可拖入或粘贴图片</p>
+</div>
+<p id="summary"></p>
+<p id="feedback" role="status"></p>
+<div class="result" id="result">
+<div class="row"><strong>当前验证码</strong><span id="time">等待输入</span></div>
+<div class="value"><div id="code" class="blank">··· ···</div><button id="copy" disabled class="primary">复制验证码</button></div>
+<progress id="progress" aria-label="剩余时间" value="0" max="30"></progress>
+</div>
+<div id="list" hidden></div>
+<p id="notice" role="status"></p><div id="manual"></div>
+<div class="row foot">
+<details id="advanced"><summary>高级参数</summary>
+<div class="params">
+<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><option value="battle">Battle.net</option><option value="steam">Steam</option></select></label>
+<label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
+<label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
+<label id="periodBox" class="wide">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
+<label id="counterBox" hidden class="wide">计数器 Counter<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
+<label>服务商 Issuer<input id="issuer" autocomplete="off" spellcheck="false" placeholder="选填"></label>
+<label class="wide">用户名 Username<input id="username" autocomplete="off" spellcheck="false" placeholder="选填"></label>
+</div>
+<p id="hint" class="sub"></p>
+<button class="link" id="restore">恢复自动识别</button>
+</details>
+<div class="tools">
+<button id="advance" class="link" hidden>下一个码</button>
+<button id="qr" class="link" hidden>生成二维码</button>
+<button id="reset" class="link" hidden>清空</button>
+<button id="add" class="primary" hidden>添加账号</button>
+</div>
+</div>
+</div>
+</article>
+</main>
+<dialog id="modal" aria-labelledby="question">
+<h2 id="question"></h2><p id="warning"></p><img id="qrImage" hidden alt="绑定二维码">
+<div class="row"><button id="cancel">取消</button><button id="confirm" class="primary">确认显示</button></div>
+</dialog>
+<script src="qr.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="vendor/gost.js"></script>
+<script src="totp.js"></script>
+<script src="app.js"></script>
+</body></html>

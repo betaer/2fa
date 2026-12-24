@@ -1,0 +1,70 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{createHash}=require('crypto')
+const html=fs.readFileSync('docs/review.html','utf8')
+const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(){},removeAttribute(){},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
+const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],el()]))
+const listeners={},modes=['text','image','multi'].map(mode=>({...el(),dataset:{mode}}))
+const document={createElement:el,querySelectorAll:()=>modes,getElementById:id=>dom[id],addEventListener(k,v){listeners[k]=v}}
+let copied,now=59000
+const context=vm.createContext({document,window:document,navigator:{clipboard:{async writeText(v){copied=v}}},URL,URLSearchParams,crypto,Date:{now:()=>now},setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{}})
+const run=x=>vm.runInContext(x,context)
+for(const x of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){
+ assert(html.includes("'sha256-"+createHash('sha256').update(x[1]).digest('base64')+"'"))
+ run(x[1])
+}
+async function wait(){
+ for(let i=0;i<100;i++){
+  if(run('!one || one.value || mode==="multi"'))break
+  await new Promise(r=>setTimeout(r,5))
+ }
+ await new Promise(r=>setTimeout(r,10))
+}
+;(async()=>{
+ assert(dom.copy.disabled)
+ const key='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+ dom.secret.value=key;run('parse()');await wait()
+ assert.equal(dom.code.textContent,'287 082');assert.match(dom.time.textContent,/1 秒/)
+ await dom.copy.onclick();assert.equal(copied,'287082')
+ now=60000;await dom.copy.onclick();await wait()
+ assert.notEqual(dom.code.textContent,'287 082');assert.equal(copied,'287082')
+ dom.digits.value='8';now=59000;dom.digits.oninput();await wait()
+ assert.equal(dom.code.textContent,'9428 7082')
+ const uri='otpauth://totp/Alice?secret='+key+'&issuer=Example&digits=8'
+ dom.secret.value=uri;dom.secret.oninput();run('parse()');await wait()
+ assert.equal(new URL(run('one.config.uri')).searchParams.get('issuer'),'Example')
+ dom.qr.onclick();assert(dom.modal.open);dom.confirm.onclick();assert(dom.qrImage.src.startsWith('data:image/gif'))
+ const decoded=run(`(()=>{const q=qrcode(0,'M');q.addData(one.config.uri);q.make();const n=(q.getModuleCount()+8)*5,d=new Uint8ClampedArray(n*n*4).fill(255);for(let y=0;y<n-40;y++)for(let x=0;x<n-40;x++)if(q.isDark(Math.floor(y/5),Math.floor(x/5))){const offset=4*((y+20)*n+x+20);d.fill(0,offset,offset+3)}return jsQR(d,n,n).data})()`)
+ assert.equal(decoded,run('one.config.uri'))
+ dom.clear.onclick();assert(dom.copy.disabled);assert(!dom.modal.open)
+ const put=async s=>{dom.secret.value=s;dom.secret.oninput();run('parse()');await wait()}
+ await put('otpauth://hotp/User?secret='+key+'&counter=0&digits=7')
+ assert.equal(dom.code.textContent,'475 5224')
+ assert.equal(dom.counter.value,'0')
+ assert.equal(dom.advance.hidden,false)
+ await dom.copy.onclick();assert.equal(dom.counter.value,'0')
+ dom.advance.onclick();await wait()
+ assert.equal(dom.counter.value,'1')
+ assert.equal(dom.code.textContent,'428 7082')
+ await put('steam://'+key)
+ assert.equal(dom.code.textContent,'PV9M4')
+ assert(dom.digitBox.hidden)
+ await put('otpauth://hotp/U?secret='+key)
+ assert(dom.copy.disabled);assert.match(dom.feedback.textContent,/计数器/)
+ dom.counter.value='1';dom.counter.oninput();await wait()
+ assert.equal(dom.code.textContent,'287 082')
+ await put(key);assert.equal(dom.type.value,'totp')
+ assert.equal(dom.digits.value,'6')
+ dom.type.value='battle';dom.type.oninput();await wait()
+ assert.equal(dom.code.textContent,'9428 7082')
+ dom.restore.onclick();await wait()
+ assert.equal(dom.code.textContent,'287 082')
+ dom.clear.onclick()
+ dom.secret.value='invalid 1';run('parse()');assert(dom.feedback.textContent)
+ modes[1].onclick();assert(!dom.drop.hidden);assert(dom.field.hidden)
+ modes[2].onclick();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
+ assert.equal(run('accounts[0].value'),'287082')
+ dom.secret.value=key;run('parse()');dom.add.onclick();assert.equal(run('accounts.length'),1);assert.match(dom.feedback.textContent,/已经/)
+ dom.reset.onclick();dom.confirm.onclick();assert.equal(run('accounts.length'),0)
+ modes[0].onclick();dom.secret.value=key;run('parse()');dom.clear.onclick();await wait();assert(dom.copy.disabled);assert.equal(dom.code.textContent,'··· ···')
+ dom.secret.value=key;run('parse()');await wait();now+=300001;run('tick()');assert.equal(dom.secret.value,'')
+ console.log('PASS: script hashes, 6/8-digit RFC, clipboard, rollover, QR roundtrip, bad input, mode changes, accounts, pending clear, idle expiry')
+})().catch(e=>{console.error(e);process.exitCode=1})
