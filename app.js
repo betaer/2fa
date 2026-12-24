@@ -7,7 +7,7 @@ const supported=!!globalThis.crypto?.subtle
 const {parseSecret,generate,advance}=globalThis.otpTools
 const names={totp:'TOTP',hotp:'HOTP',battle:'Battle.net',steam:'Steam'}
 const fields=['type','hash','digits','period','counter']
-let manual=false, loadedLink=false
+let manual=false, loadedLink=false, imageParams=null
 const special=t=>t==='steam'||t==='battle'
 function form(c={}){
  $('type').value=c.type??'totp'
@@ -34,10 +34,17 @@ function readForm(){
  if(o.type==='steam')o.digits=5
  return o
 }
-function describe(c){
- const origin=manual?'手动':c.format==='link'?'按配置':'默认'
+function parameters(c){
+ return [c.type,c.algorithm,c.digits,c.period,c.counter].join('|')
+}
+function showConfig(c){
+ const image=mode==='image'
+ const changed=image && parameters(c)!==imageParams
+ const origin=image?(changed?'已修改':'已解析'):manual?'手动':c.format==='link'?'按配置':'默认'
+ $('qr').hidden=mode==='multi'||c.bytes.length<16||(image&&!changed)
+ $('qr').textContent=image?'重新生成二维码':'生成二维码'
  const alg=c.algorithm.replace('GOST3411_2012_','GOST-').replace(/^SHA/,'SHA-')
- return [origin,names[c.type],alg,c.type==='steam'?'5 字符':c.digits+' 位',c.period?c.period+' 秒':'手动计数'].join(' · ')
+ $('summary').textContent=[origin,names[c.type],alg,c.type==='steam'?'5 字符':c.digits+' 位',c.period?c.period+' 秒':'手动计数'].join(' · ')
 }
 function resultState(state,message=''){
  $('result').dataset.state=state
@@ -96,12 +103,20 @@ function setAdvanced(open){
  $('toggleAdvanced').setAttribute('aria-expanded',String(open))
 }
 $('toggleAdvanced').onclick=()=>setAdvanced($('advanced').hidden)
+function setImageSource(value){
+ source=value
+ imageParams=null
+ $('choose').textContent=value?'更换二维码图片':'选择二维码图片'
+ $('advancedLabel').textContent=value?'编辑参数':'高级参数'
+ $('restore').textContent=value?'恢复原始参数':'恢复自动识别'
+}
 function switchMode(next){
  mode=next
  const multi=next==='multi',image=next==='image'
  invalidate()
  conceal()
- source=$('secret').value=$('name').value=$('file').value=''
+ setImageSource('')
+ $('secret').value=$('name').value=$('file').value=''
  defaults()
  setAdvanced(false)
  $('field').hidden=image
@@ -112,7 +127,6 @@ function switchMode(next){
  modes[2].querySelector('span').textContent=accounts.length?String(accounts.length):'Session'
  $('reset').textContent=multi?'清空全部':'清空'
  $('reset').hidden=!multi||!accounts.length
- $('choose').textContent='选择二维码图片'
  for(const btn of modes)btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode))
  for(const id of ['secret','choose','name'])$(id).disabled=!supported
  if(!supported)error('当前环境无法计算，请使用支持 Web Crypto 的 HTTPS 或 localhost 页面。')
@@ -178,11 +192,11 @@ function parse(){
  try{
   const config=parseSecret(input,manual?readForm():{})
   if(!manual)form(config)
-  $('summary').textContent=describe(config)
+  if(mode==='image'&&!manual)imageParams=parameters(config)
+  showConfig(config)
   if(config.bytes.length<16)$('feedback').textContent='密钥较短，仅支持取码。建议在原服务重新绑定。'
   one={config,code:$('code'),time:$('time'),copy:$('copy'),epoch:0}
   if(mode==='multi'){$('add').disabled=false;return}
-  $('qr').hidden=config.bytes.length<16
   tick()
  }catch(e){
   if(!manual&&/^otpauth:\/\/hotp\//i.test(input)&&e.message.includes('计数器')){
@@ -197,7 +211,7 @@ function nextCode(row){
   const next=advance(row.config)
   if(row===one){
    closeModal();manual=true;form(next)
-   $('summary').textContent=describe(next)
+   showConfig(next)
   }
   clearCopy();row.config=next;tick()
  }catch(e){error(e.message)}
@@ -264,8 +278,8 @@ function qrPng(qr){
 function ask(clear){
  const row=one
  if(!clear&&!row)return
- $('question').textContent=clear?'清空全部临时账号？':'显示绑定二维码？'
- $('warning').textContent=clear?'将移除当前会话中的 '+accounts.length+' 条配置。':'二维码包含完整密钥。扫码者可持续生成验证码，请仅用自己的设备扫描。'
+ $('question').textContent=clear?'清空全部临时账号？':mode==='image'?'按修改后的参数生成二维码？':'显示绑定二维码？'
+ $('warning').textContent=clear?'将移除当前会话中的 '+accounts.length+' 条配置。':(mode==='image'?'修改仅在本机生效，不会更改原服务的验证设置。':'')+'二维码包含完整密钥，请仅用自己的设备扫描。'
  $('cancel').textContent='取消'
  $('confirm').hidden=false
  $('confirm').textContent=clear?'确认清空':'确认显示'
@@ -293,7 +307,7 @@ async function readImage(file){
  invalidate()
  const id=revision
  defaults()
- source=''
+ setImageSource('')
  $('reset').hidden=false
  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
  resultState('busy','正在识别二维码…')
@@ -315,8 +329,7 @@ async function readImage(file){
   for(const p of [loc.topLeftCorner,loc.topRightCorner,loc.bottomRightCorner,loc.bottomLeftCorner])ctx.lineTo(p.x,p.y)
   ctx.closePath();ctx.fillStyle='#fff';ctx.fill()
   if(scan())return error('请只保留一个二维码。')
-  source=found.data;loadedLink=true
-  $('choose').textContent='更换二维码图片'
+  setImageSource(found.data);loadedLink=true
   parse()
  }catch{if(revision===id)error('图片读取失败，请换一张清晰的图片。')}
  finally{bitmap?.close?.()}

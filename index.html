@@ -21,7 +21,11 @@
 <button class="choice" data-mode="multi" aria-pressed="false">临时多账号<span>Session</span></button>
 </nav>
 <article>
-<div class="head row"><h2><b>2</b>导入配置</h2><small>刷新后清空</small></div>
+<div class="head row"><h2><b>2</b>导入配置</h2><strong class="expiry">刷新后清空</strong></div>
+<div class="privacy">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5zM8.5 12l2.5 2.5 4.5-5"/></svg>
+<p>密钥和图片仅在本机内存中临时处理，不上传。本站为纯静态页面，无应用后端。</p>
+</div>
 <div class="body">
 <noscript>请启用 JavaScript 后使用。</noscript>
 <input id="name" hidden aria-label="账号备注" placeholder="账号备注（选填）" maxlength="40" autocomplete="off" spellcheck="false">
@@ -49,7 +53,7 @@
 </div>
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
-<button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>高级参数</button>
+<button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><span id="advancedLabel">高级参数</span></button>
 <div class="tools">
 <button id="advance" class="link" hidden>下一个码</button>
 <button id="qr" class="link" hidden>生成二维码</button>
