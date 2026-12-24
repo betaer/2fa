@@ -36,22 +36,27 @@
 <p id="summary"></p>
 <p id="feedback" role="status"></p>
 <div class="result" id="result">
-<div class="row"><strong>当前验证码</strong><span id="time">等待输入</span></div>
-<div class="value"><div id="code" class="blank">··· ···</div><button id="copy" disabled class="primary">复制验证码</button></div>
+<div id="empty" role="status">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="7" width="28" height="22" rx="5"/><path d="M9 14h2m6 0h2m6 0h2M9 19h2m6 0h2m6 0h2m-13 5h8"/></svg>
+<span id="prompt">粘贴密钥后，验证码会显示在这里</span>
+</div>
+<div id="generated" hidden>
+<div class="row"><strong>当前验证码</strong><span id="time"></span></div>
+<div class="value"><div id="code"></div><button id="copy" disabled class="primary">复制验证码</button></div>
 <progress id="progress" aria-label="剩余时间" value="0" max="30"></progress>
+</div>
 </div>
 <div id="list" hidden></div>
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
 <details id="advanced"><summary>高级参数</summary>
 <div class="params">
-<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><option value="battle">Battle.net</option><option value="steam">Steam</option></select></label>
+<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
 <label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
 <label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
 <label id="periodBox" class="wide">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
 <label id="counterBox" hidden class="wide">计数器 Counter<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
-<label>服务商 Issuer<input id="issuer" autocomplete="off" spellcheck="false" placeholder="选填"></label>
-<label class="wide">用户名 Username<input id="username" autocomplete="off" spellcheck="false" placeholder="选填"></label>
 </div>
 <p id="hint" class="sub"></p>
 <button class="link" id="restore">恢复自动识别</button>

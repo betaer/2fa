@@ -6,7 +6,7 @@ let mode='text',one=null,accounts=[],revision=0,copyId=0,qrTimer,idle=Date.now()
 const supported=!!globalThis.crypto?.subtle
 const {parseSecret,generate,advance}=globalThis.otpTools
 const names={totp:'TOTP',hotp:'HOTP',battle:'Battle.net',steam:'Steam'}
-const fields=['type','hash','digits','period','counter','issuer','username']
+const fields=['type','hash','digits','period','counter']
 let manual=false, loadedLink=false
 const special=t=>t==='steam'||t==='battle'
 function form(c={}){
@@ -15,8 +15,6 @@ function form(c={}){
  $('digits').value=String(c.type==='steam'?6:c.digits??6)
  $('period').value=String(c.period??30)
  $('counter').value=String(c.counter??'')
- $('issuer').value=c.issuer??''
- $('username').value=c.username??''
  sync()
 }
 function sync(){
@@ -32,7 +30,7 @@ function sync(){
 function defaults(){manual=false;loadedLink=false;form()}
 function readForm(){
  const o={type:$('type').value,algorithm:$('hash').value,digits:$('digits').value,
-   issuer:$('issuer').value,username:$('username').value,period:$('period').value,counter:$('counter').value}
+   period:$('period').value,counter:$('counter').value}
  if(o.type==='steam')o.digits=5
  return o
 }
@@ -41,7 +39,18 @@ function describe(c){
  const alg=c.algorithm.replace('GOST3411_2012_','GOST-').replace(/^SHA/,'SHA-')
  return [origin,names[c.type],alg,c.type==='steam'?'5 字符':c.digits+' 位',c.period?c.period+' 秒':'手动计数'].join(' · ')
 }
-const error=message=>{ $('feedback').textContent=message }
+function resultState(state,message=''){
+ $('result').dataset.state=state
+ $('generated').hidden=state!=='ready'
+ $('empty').hidden=state==='ready'
+ if($('prompt').textContent!==message)$('prompt').textContent=message
+}
+function error(message){
+ if(message&&mode!=='multi'&&!one?.value){
+  resultState('error',message)
+  $('feedback').textContent=''
+ }else $('feedback').textContent=message
+}
 function clearCopy(){
  copyId++
  copyOwner=null
@@ -67,9 +76,9 @@ function invalidate(){
  clearCopy()
  one=null
  closeModal()
- $('code').className='blank'
- $('code').textContent='··· ···'
- $('time').textContent=mode==='image'?'等待图片':'等待输入'
+ $('code').textContent=''
+ $('time').textContent=''
+ resultState('idle',mode==='image'?'选择二维码图片后，验证码会显示在这里':'粘贴密钥后，验证码会显示在这里')
  $('progress').value=0
  $('result').classList.remove('near')
  $('copy').disabled=true
@@ -123,7 +132,8 @@ async function update(row,now){
  if(row.step===step)return
  row.step=step
  const epoch=++row.epoch
- row.code.textContent='··· ···'
+ if(row===one)resultState('busy','正在生成验证码…')
+ row.code.textContent=row===one?'':'正在生成…'
  row.value=''
  row.copy.disabled=true
 
@@ -137,9 +147,14 @@ async function update(row,now){
   if(row.epoch!==epoch||!active(row)||document.hidden||cycle(row)!==step)return
   row.value=value
   row.code.textContent=value.length===5?value:value.slice(0,value.length/2)+' '+value.slice(value.length/2)
-  row.code.className=''
+  if(row===one)resultState('ready')
   row.copy.disabled=false
- }catch{if(active(row)&&row.epoch===epoch)error('无法计算验证码，请检查当前浏览器。')}
+ }catch{
+  if(active(row)&&row.epoch===epoch){
+   if(row===one)error('无法计算验证码，请检查当前浏览器。')
+   else row.code.textContent='无法计算'
+  }
+ }
 }
 const active=row=>row&&(row===one||(mode==='multi'&&accounts.includes(row)))
 function tick(){
@@ -158,7 +173,7 @@ function parse(){
   const config=parseSecret(input,manual?readForm():{})
   if(!manual)form(config)
   $('summary').textContent=describe(config)
-  if(config.bytes.length<16)error('密钥较短，仅支持取码。建议在原服务重新绑定。')
+  if(config.bytes.length<16)$('feedback').textContent='密钥较短，仅支持取码。建议在原服务重新绑定。'
   one={config,code:$('code'),time:$('time'),copy:$('copy'),epoch:0}
   if(mode==='multi'){$('add').disabled=false;return}
   $('qr').hidden=config.bytes.length<16
@@ -262,6 +277,7 @@ async function readImage(file){
  source=''
  $('reset').hidden=false
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG 或 WebP 图片。')
+ resultState('busy','正在识别二维码…')
  let bitmap
  try{
   bitmap=await createImageBitmap(file)
@@ -348,10 +364,14 @@ document.addEventListener('drop',e=>{
  }
 })
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){tick();return}
+ if(!document.hidden){
+  if(!one&&mode==='image'&&$('result').dataset.state==='busy')invalidate()
+  tick();return
+ }
  conceal();clearCopy();revision++;$('advanced').open=false
  for(const row of [...accounts,one].filter(Boolean)){
-  row.epoch++;row.step=null;row.value='';row.code.textContent='··· ···';row.copy.disabled=true
+  row.epoch++;row.step=null;row.value='';row.code.textContent='';row.copy.disabled=true
+  if(row===one)resultState('hidden','验证码已隐藏')
  }
 })
 for(const type of ['pointerdown','input','keydown','paste','drop'])document.addEventListener(type,()=>{if(Date.now()-idle>=300000)wipe();idle=Date.now()},true)

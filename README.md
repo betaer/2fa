@@ -1,6 +1,6 @@
 # 2FA · 本地动态验证码
 
-[English](docs/README.en.md) · [需求与验收](docs/requirements.zh-CN.md) · [单文件离线版](docs/review.html)
+[在线使用](https://betaer.github.io/2fa/) · [English](docs/README.en.md) · [需求与验收](docs/requirements.zh-CN.md) · [单文件离线版](docs/review.html)
 
 下载离线版后在可信浏览器打开，或将本项目部署到 HTTPS 静态站点。所有依赖随仓库提供，无需安装 npm 包。仅使用本人或获授权的设置密钥，切勿在 Issue 中提交密钥、配置链接或二维码。
 
@@ -16,7 +16,7 @@
 | `steam://BASE32`、`otpauth://steam/`、TOTP 带 `encoder=steam` | SHA-1、30 秒、5 个 Steam 字符 |
 | `otpauth://battle/`、`battle.net://BASE32`、TOTP 带 `encoder=battle` | Battle.net 兼容预设，SHA-1、30 秒、8 位。仅处理已有密钥 |
 
-高级参数默认折叠，可修改类型、服务商、用户名、算法、位数和周期或计数器。「恢复自动识别」重新读取原始输入，HOTP 也会回到原始计数。不会从账号名猜算法。普通网址、多条配置和 Google Authenticator 批量迁移包不支持。
+高级参数默认折叠，可修改类型、算法、位数和周期或计数器。服务商与用户名从配置自动读取，保留用于多账号区分和二维码导出，无需填写。Steam 与 Battle.net 收在「专用格式」下。「恢复自动识别」重新读取原始输入，HOTP 也会回到原始计数。不会从账号名猜算法。普通网址、多条配置和 Google Authenticator 批量迁移包不支持。
 
 - **TOTP / HOTP** 支持 6、7、8 位。默认 SHA-1，也可选 SHA-256、SHA-512、GOST 34.11-2012 256 或 512。建议保持签发方给出的值。周期为 1–999 秒。
 - **HOTP** 需填写当前计数器，范围为 0 到 2⁶⁴−1。只有点击「下一个码」才递增。工具不持久化进度，随意推进可能与原服务失步。

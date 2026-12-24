@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-VwX75r7QnpsGOpfpXwyGV9Po5xFlCbf83wR6ifReBzg=' 'sha256-5020pqX1o6KNyMLBuIFXMXxtj+W9iUDLejGxp5ppkf4='; style-src 'sha256-jsCAeRkufUpNSodOFjkDDZXBuI9BfGGkI84YsUT3fMo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-VwX75r7QnpsGOpfpXwyGV9Po5xFlCbf83wR6ifReBzg=' 'sha256-1ycUB2D7B0dGxfRrgeS7+Lixxbt2nEON9+nrwC6FsRs='; style-src 'sha256-XiZs4FAco5P/kAa0EWl8oym2cgCDhkGEgMRUc/QCReE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -53,7 +53,12 @@ summary{width:max-content;line-height:44px}
 #time{color:var(--blue);font-variant-numeric:tabular-nums}
 .value{margin:6px 0 13px;flex-wrap:wrap}
 #code{font:700 clamp(32px,4.4vw,54px)/1.35 var(--mono);letter-spacing:.015em;white-space:nowrap}
-#code.blank{color:#9eadc2;letter-spacing:.12em}
+#empty{display:flex;align-items:center;justify-content:center;gap:12px;min-height:74px;color:#50647f;font-size:15px;line-height:1.6}
+#empty svg{flex:none;color:#5077b7}
+#result[data-state="error"]{background:#fff8ec}
+#result[data-state="error"] #empty{color:#865000}
+#result[data-state="error"] svg{display:none}
+@media(max-width:560px){#empty{flex-direction:column;text-align:center;font-size:14px;gap:8px;min-height:92px}}
 .primary{background:var(--blue);color:white;padding:11px 22px}
 .primary:hover:enabled{color:white;background:#0648bf}
 .primary:disabled{opacity:1;background:#dbe5f6;color:#536887}
@@ -147,22 +152,27 @@ input::placeholder{font-size:13px}
 <p id="summary"></p>
 <p id="feedback" role="status"></p>
 <div class="result" id="result">
-<div class="row"><strong>当前验证码</strong><span id="time">等待输入</span></div>
-<div class="value"><div id="code" class="blank">··· ···</div><button id="copy" disabled class="primary">复制验证码</button></div>
+<div id="empty" role="status">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="7" width="28" height="22" rx="5"/><path d="M9 14h2m6 0h2m6 0h2M9 19h2m6 0h2m6 0h2m-13 5h8"/></svg>
+<span id="prompt">粘贴密钥后，验证码会显示在这里</span>
+</div>
+<div id="generated" hidden>
+<div class="row"><strong>当前验证码</strong><span id="time"></span></div>
+<div class="value"><div id="code"></div><button id="copy" disabled class="primary">复制验证码</button></div>
 <progress id="progress" aria-label="剩余时间" value="0" max="30"></progress>
+</div>
 </div>
 <div id="list" hidden></div>
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
 <details id="advanced"><summary>高级参数</summary>
 <div class="params">
-<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><option value="battle">Battle.net</option><option value="steam">Steam</option></select></label>
+<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
 <label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
 <label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
 <label id="periodBox" class="wide">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
 <label id="counterBox" hidden class="wide">计数器 Counter<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
-<label>服务商 Issuer<input id="issuer" autocomplete="off" spellcheck="false" placeholder="选填"></label>
-<label class="wide">用户名 Username<input id="username" autocomplete="off" spellcheck="false" placeholder="选填"></label>
 </div>
 <p id="hint" class="sub"></p>
 <button class="link" id="restore">恢复自动识别</button>
@@ -14145,7 +14155,7 @@ let mode='text',one=null,accounts=[],revision=0,copyId=0,qrTimer,idle=Date.now()
 const supported=!!globalThis.crypto?.subtle
 const {parseSecret,generate,advance}=globalThis.otpTools
 const names={totp:'TOTP',hotp:'HOTP',battle:'Battle.net',steam:'Steam'}
-const fields=['type','hash','digits','period','counter','issuer','username']
+const fields=['type','hash','digits','period','counter']
 let manual=false, loadedLink=false
 const special=t=>t==='steam'||t==='battle'
 function form(c={}){
@@ -14154,8 +14164,6 @@ function form(c={}){
  $('digits').value=String(c.type==='steam'?6:c.digits??6)
  $('period').value=String(c.period??30)
  $('counter').value=String(c.counter??'')
- $('issuer').value=c.issuer??''
- $('username').value=c.username??''
  sync()
 }
 function sync(){
@@ -14171,7 +14179,7 @@ function sync(){
 function defaults(){manual=false;loadedLink=false;form()}
 function readForm(){
  const o={type:$('type').value,algorithm:$('hash').value,digits:$('digits').value,
-   issuer:$('issuer').value,username:$('username').value,period:$('period').value,counter:$('counter').value}
+   period:$('period').value,counter:$('counter').value}
  if(o.type==='steam')o.digits=5
  return o
 }
@@ -14180,7 +14188,18 @@ function describe(c){
  const alg=c.algorithm.replace('GOST3411_2012_','GOST-').replace(/^SHA/,'SHA-')
  return [origin,names[c.type],alg,c.type==='steam'?'5 字符':c.digits+' 位',c.period?c.period+' 秒':'手动计数'].join(' · ')
 }
-const error=message=>{ $('feedback').textContent=message }
+function resultState(state,message=''){
+ $('result').dataset.state=state
+ $('generated').hidden=state!=='ready'
+ $('empty').hidden=state==='ready'
+ if($('prompt').textContent!==message)$('prompt').textContent=message
+}
+function error(message){
+ if(message&&mode!=='multi'&&!one?.value){
+  resultState('error',message)
+  $('feedback').textContent=''
+ }else $('feedback').textContent=message
+}
 function clearCopy(){
  copyId++
  copyOwner=null
@@ -14206,9 +14225,9 @@ function invalidate(){
  clearCopy()
  one=null
  closeModal()
- $('code').className='blank'
- $('code').textContent='··· ···'
- $('time').textContent=mode==='image'?'等待图片':'等待输入'
+ $('code').textContent=''
+ $('time').textContent=''
+ resultState('idle',mode==='image'?'选择二维码图片后，验证码会显示在这里':'粘贴密钥后，验证码会显示在这里')
  $('progress').value=0
  $('result').classList.remove('near')
  $('copy').disabled=true
@@ -14262,7 +14281,8 @@ async function update(row,now){
  if(row.step===step)return
  row.step=step
  const epoch=++row.epoch
- row.code.textContent='··· ···'
+ if(row===one)resultState('busy','正在生成验证码…')
+ row.code.textContent=row===one?'':'正在生成…'
  row.value=''
  row.copy.disabled=true
 
@@ -14276,9 +14296,14 @@ async function update(row,now){
   if(row.epoch!==epoch||!active(row)||document.hidden||cycle(row)!==step)return
   row.value=value
   row.code.textContent=value.length===5?value:value.slice(0,value.length/2)+' '+value.slice(value.length/2)
-  row.code.className=''
+  if(row===one)resultState('ready')
   row.copy.disabled=false
- }catch{if(active(row)&&row.epoch===epoch)error('无法计算验证码，请检查当前浏览器。')}
+ }catch{
+  if(active(row)&&row.epoch===epoch){
+   if(row===one)error('无法计算验证码，请检查当前浏览器。')
+   else row.code.textContent='无法计算'
+  }
+ }
 }
 const active=row=>row&&(row===one||(mode==='multi'&&accounts.includes(row)))
 function tick(){
@@ -14297,7 +14322,7 @@ function parse(){
   const config=parseSecret(input,manual?readForm():{})
   if(!manual)form(config)
   $('summary').textContent=describe(config)
-  if(config.bytes.length<16)error('密钥较短，仅支持取码。建议在原服务重新绑定。')
+  if(config.bytes.length<16)$('feedback').textContent='密钥较短，仅支持取码。建议在原服务重新绑定。'
   one={config,code:$('code'),time:$('time'),copy:$('copy'),epoch:0}
   if(mode==='multi'){$('add').disabled=false;return}
   $('qr').hidden=config.bytes.length<16
@@ -14401,6 +14426,7 @@ async function readImage(file){
  source=''
  $('reset').hidden=false
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG 或 WebP 图片。')
+ resultState('busy','正在识别二维码…')
  let bitmap
  try{
   bitmap=await createImageBitmap(file)
@@ -14487,10 +14513,14 @@ document.addEventListener('drop',e=>{
  }
 })
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){tick();return}
+ if(!document.hidden){
+  if(!one&&mode==='image'&&$('result').dataset.state==='busy')invalidate()
+  tick();return
+ }
  conceal();clearCopy();revision++;$('advanced').open=false
  for(const row of [...accounts,one].filter(Boolean)){
-  row.epoch++;row.step=null;row.value='';row.code.textContent='··· ···';row.copy.disabled=true
+  row.epoch++;row.step=null;row.value='';row.code.textContent='';row.copy.disabled=true
+  if(row===one)resultState('hidden','验证码已隐藏')
  }
 })
 for(const type of ['pointerdown','input','keydown','paste','drop'])document.addEventListener(type,()=>{if(Date.now()-idle>=300000)wipe();idle=Date.now()},true)
