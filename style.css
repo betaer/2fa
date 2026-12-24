@@ -68,7 +68,6 @@ input::placeholder{color:#687a73;opacity:1;font-size:15px}
 #imageKeyLabel{font-size:15px;font-weight:600}
 #imageKeyBox .field{background:#fbfdfc}
 #imageKeyBox #imageKey{letter-spacing:.025em}
-#imageKeyBox:not([hidden])~.foot #qr{color:var(--blue);font-weight:600}
 small,.sub,#summary{font-size:var(--small);color:var(--sub);line-height:1.6}
 #summary:not(:empty){margin:10px 0 0;overflow-wrap:anywhere}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:var(--small);overflow-wrap:anywhere}
@@ -109,7 +108,12 @@ progress::-moz-progress-bar{background:var(--blue)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
-#advanced .field{display:flex;min-height:46px}
+#advanced .field{display:flex;align-items:flex-start;height:auto;min-height:46px}
+#linkEditor{
+  flex:1;min-width:0;width:100%;min-height:94px;max-height:262px;
+  border:0;padding:11px 0;outline:none;background:transparent;color:inherit;
+  font:inherit;line-height:1.5;overflow-wrap:anywhere;resize:vertical;field-sizing:content;
+}
 #advanced .field button{font-size:var(--small)}
 #imageLinkBox{margin-bottom:16px}
 .params select{
@@ -120,7 +124,10 @@ progress::-moz-progress-bar{background:var(--blue)}
   text-overflow:ellipsis;
 }
 .params select:disabled,.params input:disabled{opacity:1;color:#65746e;background-color:#f5f7f6}
-.paramFoot{margin-top:12px;gap:8px;flex-wrap:wrap}
+.paramFoot{margin-top:16px;gap:8px 16px;flex-wrap:wrap}
+.paramFoot .sub{flex:1 1 250px}
+#paramActions{margin-left:auto;gap:16px;justify-content:flex-end}
+#paramActions .primary{padding-inline:16px}
 #restore{padding-inline:0;font-size:var(--small)}
 #list:not(:empty){margin-top:14px}
 .account{padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap;gap:4px 12px}
@@ -165,7 +172,9 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
   .foot .tools{gap:0}
   .foot .primary{padding-inline:13px}
   .params{gap:14px 12px}
-  .paramFoot{display:block}
+  #linkEditor{min-height:142px}
+  #paramActions{gap:12px}
+  #paramActions .primary{padding-inline:12px;font-size:14px}
   .account strong{font-size:22px}
   dialog{padding:20px}
 }

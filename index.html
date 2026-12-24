@@ -62,18 +62,19 @@
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
 <button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><span id="advancedLabel">高级参数</span></button>
-<div class="tools">
+<div class="tools" id="mainActions">
 <button id="advance" class="link" hidden>下一个码</button>
-<button id="qr" class="link" hidden>生成二维码</button>
 <button id="reset" class="link" hidden>清空</button>
+<button id="qr" class="link" hidden>生成二维码</button>
 <button id="add" class="primary" hidden>添加账号</button>
 </div>
 </div>
 <div id="advanced" hidden>
 <div id="imageLinkBox" hidden>
-<label for="imageLink">配置链接</label>
+<label id="linkLabel" for="imageLink">配置链接</label>
 <div class="field">
 <input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
+<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
 <button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
 </div>
 </div>
@@ -87,7 +88,10 @@
 <label id="counterBox" hidden>计数器<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
 </div>
 <div class="paramFoot"><p id="hint" class="sub"></p>
-<button class="link" id="restore">恢复自动识别</button></div>
+<div class="tools" id="paramActions">
+<button class="link" id="restore">恢复自动识别</button>
+</div>
+</div>
 </div>
 <div id="list" hidden></div>
 </div>

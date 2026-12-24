@@ -58,7 +58,7 @@ function readImageFields(){
 function showConfig(c){
  const image=mode==='image'
  const changed=image && c.uri!==originalUri
- if(image&&manual)$('imageLink').value=changed?c.uri:source
+ if(image&&manual)setLinkValue(changed?c.uri:source)
  const origin=image?(changed?'已修改':'已解析'):manual?'手动':c.format==='link'?'按配置':'默认'
  $('qr').hidden=mode==='multi'||c.bytes.length<16||(image&&!changed)
  $('qr').textContent=image?'重新生成二维码':'生成二维码'
@@ -96,13 +96,27 @@ function closeModal(){
  qrUrl=null
  $('confirm').onclick=null
 }
-const sensitiveFields=[['imageLink','linkEye','配置链接'],['imageKey','keyEye','密钥']]
+function setLinkValue(value){
+ $('imageLink').value=value
+ if(!$('linkEditor').hidden)$('linkEditor').value=value
+}
+function setLinkVisible(visible){
+ const input=$('imageLink'),editor=$('linkEditor')
+ input.hidden=visible
+ editor.hidden=!visible
+ editor.value=visible?input.value:''
+ $('linkLabel').htmlFor=visible?'linkEditor':'imageLink'
+ $('linkEye').textContent=visible?'隐藏':'显示'
+ $('linkEye').setAttribute('aria-label',$('linkEye').textContent+'配置链接')
+}
+function setKeyVisible(visible){
+ $('imageKey').type=visible?'text':'password'
+ $('keyEye').textContent=visible?'隐藏':'显示'
+ $('keyEye').setAttribute('aria-label',$('keyEye').textContent+'密钥')
+}
 function maskImageFields(){
- for(const [field,button,label] of sensitiveFields){
-  $(field).type='password'
-  $(button).textContent='显示'
-  $(button).setAttribute('aria-label','显示'+label)
- }
+ setLinkVisible(false)
+ setKeyVisible(false)
 }
 function conceal(){
  maskImageFields()
@@ -131,6 +145,10 @@ function invalidate(){
 }
 function setAdvanced(open){
  if(!open)maskImageFields()
+ // Keep one export action and move it after the last editable field.
+ const image=mode==='image'
+ $(image&&open?'paramActions':'mainActions').append($('qr'))
+ $('qr').className=image?'primary':'link'
  $('advanced').hidden=!open
  $('toggleAdvanced').setAttribute('aria-expanded',String(open))
 }
@@ -224,7 +242,7 @@ function tick(){
 function parse(){
  invalidate()
  const image=mode==='image'
- const input=image?$('imageLink').value.trim():$('secret').value.trim()
+ const input=image?($('linkEditor').hidden?$('imageLink'):$('linkEditor')).value.trim():$('secret').value.trim()
  if(mode!=='image')$('clear').hidden=$('eye').hidden=!$('secret').value
  if(!image&&!input)return
  if(image&&!source)return
@@ -246,7 +264,7 @@ function parse(){
   tick()
  }catch(e){
   if(image){
-   if(manual)$('imageLink').value=''
+   if(manual)setLinkValue('')
    else fillImageFields(null)
   }
   if(!manual&&/^otpauth:\/\/hotp\//i.test(input)&&e.message.includes('计数器')){
@@ -432,15 +450,16 @@ $('restore').onclick=()=>{
  if(mode==='image')setImageSource(source)
  defaults();parse()
 }
-for(const [field,button,label] of sensitiveFields){
- $(button).onclick=()=>{
-  const hide=$(field).type==='text'
-  $(field).type=hide?'password':'text'
-  $(button).textContent=hide?'显示':'隐藏'
-  $(button).setAttribute('aria-label',$(button).textContent+label)
- }
-}
+$('linkEye').onclick=()=>setLinkVisible($('linkEditor').hidden)
+$('keyEye').onclick=()=>setKeyVisible($('imageKey').type==='password')
 $('imageLink').oninput=()=>{manual=false;parse()}
+$('linkEditor').oninput=()=>{
+ const value=$('linkEditor').value.trim()
+ // Never concatenate pasted lines when returning to the masked input.
+ $('imageLink').value=/[\r\n]/.test(value)?'':value
+ manual=false
+ parse()
+}
 for(const id of [...fields,'imageKey','imageAccount','imageIssuer'])$(id).oninput=()=>{
  manual=true
  if(id==='type'){

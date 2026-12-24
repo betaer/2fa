@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-RI8HLPmaleZshQREvSFSmvPiNhUFRsijVkcPDMdeT8s='; style-src 'sha256-/hNRSFDTFrVP4KhAtQ///1QuFrDNl3m+wrE6nW7486M='; img-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-GBf8+YTgYM9HTEjj+ZKlJsFlSwnOBhhKfBzccvEGO7Y='; style-src 'sha256-MZM5HvxOthOYDM4p4jnrvk61ljYGDZg7Gi/nReW3BHU='; img-src blob:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>:root{
   --ink:#172721;
@@ -76,7 +76,6 @@ input::placeholder{color:#687a73;opacity:1;font-size:15px}
 #imageKeyLabel{font-size:15px;font-weight:600}
 #imageKeyBox .field{background:#fbfdfc}
 #imageKeyBox #imageKey{letter-spacing:.025em}
-#imageKeyBox:not([hidden])~.foot #qr{color:var(--blue);font-weight:600}
 small,.sub,#summary{font-size:var(--small);color:var(--sub);line-height:1.6}
 #summary:not(:empty){margin:10px 0 0;overflow-wrap:anywhere}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:var(--small);overflow-wrap:anywhere}
@@ -117,7 +116,12 @@ progress::-moz-progress-bar{background:var(--blue)}
 .params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .params label,#imageLinkBox>label{display:block;min-width:0;color:#40524c;font-size:var(--small);font-weight:550}
 .params select,.params label>input,#advanced .field{display:block;margin-top:6px;height:46px;font-size:16px;line-height:1.5;font-weight:400;color:var(--ink)}
-#advanced .field{display:flex;min-height:46px}
+#advanced .field{display:flex;align-items:flex-start;height:auto;min-height:46px}
+#linkEditor{
+  flex:1;min-width:0;width:100%;min-height:94px;max-height:262px;
+  border:0;padding:11px 0;outline:none;background:transparent;color:inherit;
+  font:inherit;line-height:1.5;overflow-wrap:anywhere;resize:vertical;field-sizing:content;
+}
 #advanced .field button{font-size:var(--small)}
 #imageLinkBox{margin-bottom:16px}
 .params select{
@@ -128,7 +132,10 @@ progress::-moz-progress-bar{background:var(--blue)}
   text-overflow:ellipsis;
 }
 .params select:disabled,.params input:disabled{opacity:1;color:#65746e;background-color:#f5f7f6}
-.paramFoot{margin-top:12px;gap:8px;flex-wrap:wrap}
+.paramFoot{margin-top:16px;gap:8px 16px;flex-wrap:wrap}
+.paramFoot .sub{flex:1 1 250px}
+#paramActions{margin-left:auto;gap:16px;justify-content:flex-end}
+#paramActions .primary{padding-inline:16px}
 #restore{padding-inline:0;font-size:var(--small)}
 #list:not(:empty){margin-top:14px}
 .account{padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap;gap:4px 12px}
@@ -173,7 +180,9 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
   .foot .tools{gap:0}
   .foot .primary{padding-inline:13px}
   .params{gap:14px 12px}
-  .paramFoot{display:block}
+  #linkEditor{min-height:142px}
+  #paramActions{gap:12px}
+  #paramActions .primary{padding-inline:12px;font-size:14px}
   .account strong{font-size:22px}
   dialog{padding:20px}
 }
@@ -245,18 +254,19 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
 <button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><span id="advancedLabel">高级参数</span></button>
-<div class="tools">
+<div class="tools" id="mainActions">
 <button id="advance" class="link" hidden>下一个码</button>
-<button id="qr" class="link" hidden>生成二维码</button>
 <button id="reset" class="link" hidden>清空</button>
+<button id="qr" class="link" hidden>生成二维码</button>
 <button id="add" class="primary" hidden>添加账号</button>
 </div>
 </div>
 <div id="advanced" hidden>
 <div id="imageLinkBox" hidden>
-<label for="imageLink">配置链接</label>
+<label id="linkLabel" for="imageLink">配置链接</label>
 <div class="field">
 <input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
+<textarea id="linkEditor" rows="3" wrap="soft" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
 <button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
 </div>
 </div>
@@ -270,7 +280,10 @@ dialog img{display:block;margin:auto;width:min(100%,284px);image-rendering:pixel
 <label id="counterBox" hidden>计数器<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
 </div>
 <div class="paramFoot"><p id="hint" class="sub"></p>
-<button class="link" id="restore">恢复自动识别</button></div>
+<div class="tools" id="paramActions">
+<button class="link" id="restore">恢复自动识别</button>
+</div>
+</div>
 </div>
 <div id="list" hidden></div>
 </div>
@@ -14302,7 +14315,7 @@ function readImageFields(){
 function showConfig(c){
  const image=mode==='image'
  const changed=image && c.uri!==originalUri
- if(image&&manual)$('imageLink').value=changed?c.uri:source
+ if(image&&manual)setLinkValue(changed?c.uri:source)
  const origin=image?(changed?'已修改':'已解析'):manual?'手动':c.format==='link'?'按配置':'默认'
  $('qr').hidden=mode==='multi'||c.bytes.length<16||(image&&!changed)
  $('qr').textContent=image?'重新生成二维码':'生成二维码'
@@ -14340,13 +14353,27 @@ function closeModal(){
  qrUrl=null
  $('confirm').onclick=null
 }
-const sensitiveFields=[['imageLink','linkEye','配置链接'],['imageKey','keyEye','密钥']]
+function setLinkValue(value){
+ $('imageLink').value=value
+ if(!$('linkEditor').hidden)$('linkEditor').value=value
+}
+function setLinkVisible(visible){
+ const input=$('imageLink'),editor=$('linkEditor')
+ input.hidden=visible
+ editor.hidden=!visible
+ editor.value=visible?input.value:''
+ $('linkLabel').htmlFor=visible?'linkEditor':'imageLink'
+ $('linkEye').textContent=visible?'隐藏':'显示'
+ $('linkEye').setAttribute('aria-label',$('linkEye').textContent+'配置链接')
+}
+function setKeyVisible(visible){
+ $('imageKey').type=visible?'text':'password'
+ $('keyEye').textContent=visible?'隐藏':'显示'
+ $('keyEye').setAttribute('aria-label',$('keyEye').textContent+'密钥')
+}
 function maskImageFields(){
- for(const [field,button,label] of sensitiveFields){
-  $(field).type='password'
-  $(button).textContent='显示'
-  $(button).setAttribute('aria-label','显示'+label)
- }
+ setLinkVisible(false)
+ setKeyVisible(false)
 }
 function conceal(){
  maskImageFields()
@@ -14375,6 +14402,10 @@ function invalidate(){
 }
 function setAdvanced(open){
  if(!open)maskImageFields()
+ // Keep one export action and move it after the last editable field.
+ const image=mode==='image'
+ $(image&&open?'paramActions':'mainActions').append($('qr'))
+ $('qr').className=image?'primary':'link'
  $('advanced').hidden=!open
  $('toggleAdvanced').setAttribute('aria-expanded',String(open))
 }
@@ -14468,7 +14499,7 @@ function tick(){
 function parse(){
  invalidate()
  const image=mode==='image'
- const input=image?$('imageLink').value.trim():$('secret').value.trim()
+ const input=image?($('linkEditor').hidden?$('imageLink'):$('linkEditor')).value.trim():$('secret').value.trim()
  if(mode!=='image')$('clear').hidden=$('eye').hidden=!$('secret').value
  if(!image&&!input)return
  if(image&&!source)return
@@ -14490,7 +14521,7 @@ function parse(){
   tick()
  }catch(e){
   if(image){
-   if(manual)$('imageLink').value=''
+   if(manual)setLinkValue('')
    else fillImageFields(null)
   }
   if(!manual&&/^otpauth:\/\/hotp\//i.test(input)&&e.message.includes('计数器')){
@@ -14676,15 +14707,16 @@ $('restore').onclick=()=>{
  if(mode==='image')setImageSource(source)
  defaults();parse()
 }
-for(const [field,button,label] of sensitiveFields){
- $(button).onclick=()=>{
-  const hide=$(field).type==='text'
-  $(field).type=hide?'password':'text'
-  $(button).textContent=hide?'显示':'隐藏'
-  $(button).setAttribute('aria-label',$(button).textContent+label)
- }
-}
+$('linkEye').onclick=()=>setLinkVisible($('linkEditor').hidden)
+$('keyEye').onclick=()=>setKeyVisible($('imageKey').type==='password')
 $('imageLink').oninput=()=>{manual=false;parse()}
+$('linkEditor').oninput=()=>{
+ const value=$('linkEditor').value.trim()
+ // Never concatenate pasted lines when returning to the masked input.
+ $('imageLink').value=/[\r\n]/.test(value)?'':value
+ manual=false
+ parse()
+}
 for(const id of [...fields,'imageKey','imageAccount','imageIssuer'])$(id).oninput=()=>{
  manual=true
  if(id==='type'){
