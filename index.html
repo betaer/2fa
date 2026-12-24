@@ -24,7 +24,7 @@
 <div class="head row"><h2><b>2</b>导入配置</h2><strong class="expiry">刷新后清空</strong></div>
 <div class="privacy">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5zM8.5 12l2.5 2.5 4.5-5"/></svg>
-<p>密钥和图片仅在本机内存中临时处理，不上传。本站为纯静态页面，无应用后端。</p>
+<p>密钥和图片只在本机内存中临时处理，不上传。本站为纯静态页面，无应用后端。</p>
 </div>
 <div class="body">
 <noscript>请启用 JavaScript 后使用。</noscript>
@@ -35,6 +35,7 @@
 </div>
 <div class="drop" id="drop" hidden>
 <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 7h2m4 10h2"/></svg>
 <button id="choose" class="link">选择二维码图片</button><p class="sub">可拖入或粘贴 PNG、JPEG、WebP、GIF 图片</p>
 </div>
 <p id="summary"></p>
@@ -62,15 +63,31 @@
 </div>
 </div>
 <div id="advanced" hidden>
-<div class="params">
-<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
-<label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
-<label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
-<label id="periodBox" class="wide">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
-<label id="counterBox" hidden class="wide">计数器 Counter<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
+<div id="imageLinkBox" hidden>
+<label for="imageLink">配置链接</label>
+<div class="field">
+<input id="imageLink" type="password" placeholder="粘贴二维码中的配置链接" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="link" id="linkEye" aria-label="显示配置链接">显示</button>
 </div>
-<p id="hint" class="sub"></p>
-<button class="link" id="restore">恢复自动识别</button>
+</div>
+<div class="params" id="paramFields">
+<div class="full" id="imageKeyBox" hidden>
+<label for="imageKey">密钥（Base32）</label>
+<div class="field">
+<input id="imageKey" type="password" placeholder="输入 Base32 密钥" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="link" id="keyEye" aria-label="显示密钥">显示</button>
+</div>
+</div>
+<label id="accountBox" hidden>账号名称<input id="imageAccount" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
+<label id="issuerBox" hidden>发行方<input id="imageIssuer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未提供"></label>
+<label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
+<label>算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
+<label id="digitBox">位数<select id="digits"><option value="6">6 位</option><option value="7">7 位</option><option value="8">8 位</option></select></label>
+<label id="periodBox">周期（秒）<input id="period" type="number" value="30" min="1" max="999"></label>
+<label id="counterBox" hidden>计数器<input id="counter" inputmode="numeric" autocomplete="off" placeholder="请填写当前计数"></label>
+</div>
+<div class="paramFoot"><p id="hint" class="sub"></p>
+<button class="link" id="restore">恢复自动识别</button></div>
 </div>
 <div id="list" hidden></div>
 </div>

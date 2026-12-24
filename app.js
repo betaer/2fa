@@ -7,7 +7,7 @@ const supported=!!globalThis.crypto?.subtle
 const {parseSecret,generate,advance}=globalThis.otpTools
 const names={totp:'TOTP',hotp:'HOTP',battle:'Battle.net',steam:'Steam'}
 const fields=['type','hash','digits','period','counter']
-let manual=false, loadedLink=false, imageParams=null
+let manual=false, loadedLink=false, originalUri=null, linkIdentity=null
 const special=t=>t==='steam'||t==='battle'
 function form(c={}){
  $('type').value=c.type??'totp'
@@ -25,7 +25,8 @@ function sync(){
  for(const id of ['hash','digits','period'])$(id).disabled=special(t)
  $('hint').textContent=hotp?'只在点击「下一个码」时递增。刷新后计数不会保存。':
    special(t)?'采用固定参数，仅用于已有的验证器密钥。':
-   '可粘贴 Base32 密钥，或用 hex:、base64: 明确指定编码。'
+   mode==='image'?'修改仅在本机生效，请与原服务的设置保持一致。':
+   '支持 Base32 密钥，也可用 hex: 或 base64: 指定编码。'
 }
 function defaults(){manual=false;loadedLink=false;form()}
 function readForm(){
@@ -34,12 +35,28 @@ function readForm(){
  if(o.type==='steam')o.digits=5
  return o
 }
-function parameters(c){
- return [c.type,c.algorithm,c.digits,c.period,c.counter].join('|')
+function fillImageFields(c){
+ $('imageKey').value=c?new URL(c.uri).searchParams.get('secret'):''
+ $('imageAccount').value=c?.username??''
+ $('imageIssuer').value=c?.issuer??''
+ linkIdentity=c?{issuer:c.issuer,prefix:c.prefix}:null
+ $('paramFields').hidden=!!source&&!c
+}
+function readImageFields(){
+ const key=$('imageKey').value.trim()
+ if(!/^[A-Z2-7 =-]+$/i.test(key))throw Error('请填写有效的 Base32 密钥。')
+ const config=parseSecret(key,{...readForm(),username:$('imageAccount').value,issuer:$('imageIssuer').value})
+ // Some imported labels have a prefix distinct from the issuer query parameter.
+ if(linkIdentity && config.issuer===linkIdentity.issuer && config.prefix!==linkIdentity.prefix){
+  config.prefix=linkIdentity.prefix
+  config.uri=otpTools.formatOtpAuth(config)
+ }
+ return config
 }
 function showConfig(c){
  const image=mode==='image'
- const changed=image && parameters(c)!==imageParams
+ const changed=image && c.uri!==originalUri
+ if(image&&manual)$('imageLink').value=changed?c.uri:source
  const origin=image?(changed?'已修改':'已解析'):manual?'手动':c.format==='link'?'按配置':'默认'
  $('qr').hidden=mode==='multi'||c.bytes.length<16||(image&&!changed)
  $('qr').textContent=image?'重新生成二维码':'生成二维码'
@@ -77,7 +94,16 @@ function closeModal(){
  qrUrl=null
  $('confirm').onclick=null
 }
+const sensitiveFields=[['imageLink','linkEye','配置链接'],['imageKey','keyEye','密钥']]
+function maskImageFields(){
+ for(const [field,button,label] of sensitiveFields){
+  $(field).type='password'
+  $(button).textContent='显示'
+  $(button).setAttribute('aria-label','显示'+label)
+ }
+}
 function conceal(){
+ maskImageFields()
  $('secret').type='password'
  $('eye').textContent='显示'
  closeModal()
@@ -102,13 +128,19 @@ function invalidate(){
  error('')
 }
 function setAdvanced(open){
+ if(!open)maskImageFields()
  $('advanced').hidden=!open
  $('toggleAdvanced').setAttribute('aria-expanded',String(open))
 }
 $('toggleAdvanced').onclick=()=>setAdvanced($('advanced').hidden)
 function setImageSource(value){
  source=value
- imageParams=null
+ originalUri=null
+ $('imageLink').value=value
+ maskImageFields()
+ fillImageFields(null)
+ for(const id of ['imageLinkBox','imageKeyBox','accountBox','issuerBox'])$(id).hidden=!value
+ $('toggleAdvanced').hidden=mode==='image'&&!value
  $('choose').textContent=value?'更换二维码图片':'选择二维码图片'
  $('advancedLabel').textContent=value?'编辑参数':'高级参数'
  $('restore').textContent=value?'恢复原始参数':'恢复自动识别'
@@ -189,21 +221,39 @@ function tick(){
 }
 function parse(){
  invalidate()
- const input=mode==='image'?source:$('secret').value.trim()
+ const image=mode==='image'
+ const input=image?$('imageLink').value.trim():$('secret').value.trim()
  if(mode!=='image')$('clear').hidden=$('eye').hidden=!$('secret').value
- if(!input)return
+ if(!image&&!input)return
+ if(image&&!source)return
  try{
-  const config=parseSecret(input,manual?readForm():{})
-  if(!manual)form(config)
-  if(mode==='image'&&!manual)imageParams=parameters(config)
+  if(image&&!manual&&!/^(?:otpauth|steam|battle(?:\.net|net)?):\/\//i.test(input))
+   throw Error('请填写完整的验证器配置链接。')
+  const config=image&&manual?readImageFields():parseSecret(input,manual?readForm():{})
+  if(!manual){
+   form(config)
+   if(image){
+    fillImageFields(config)
+    if(input===source.trim())originalUri=config.uri
+   }
+  }
   showConfig(config)
   if(config.bytes.length<16)$('feedback').textContent='密钥较短，仅支持取码。建议在原服务重新绑定。'
   one={config,code:$('code'),time:$('time'),copy:$('copy'),epoch:0}
   if(mode==='multi'){$('add').disabled=false;return}
   tick()
  }catch(e){
+  if(image){
+   if(manual)$('imageLink').value=''
+   else fillImageFields(null)
+  }
   if(!manual&&/^otpauth:\/\/hotp\//i.test(input)&&e.message.includes('计数器')){
-   try{form(parseSecret(input,{counter:'0'}));$('counter').value=''}catch{}
+   try{
+    const partial=parseSecret(input,{counter:'0'})
+    form(partial)
+    $('counter').value=''
+    if(image)fillImageFields(partial)
+   }catch{}
   }
   error(e.message)
  }
@@ -317,6 +367,7 @@ async function readImage(file){
  invalidate()
  const id=revision
  defaults()
+ setAdvanced(false)
  setImageSource('')
  $('reset').hidden=false
  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
@@ -374,8 +425,20 @@ $('cancel').onclick=closeModal
 $('modal').oncancel=closeModal
 $('add').onclick=addRow
 $('advance').onclick=()=>nextCode(one)
-$('restore').onclick=()=>{manual=false;form();parse()}
-for(const id of fields)$(id).oninput=()=>{
+$('restore').onclick=()=>{
+ if(mode==='image')setImageSource(source)
+ defaults();parse()
+}
+for(const [field,button,label] of sensitiveFields){
+ $(button).onclick=()=>{
+  const hide=$(field).type==='text'
+  $(field).type=hide?'password':'text'
+  $(button).textContent=hide?'显示':'隐藏'
+  $(button).setAttribute('aria-label',$(button).textContent+label)
+ }
+}
+$('imageLink').oninput=()=>{manual=false;parse()}
+for(const id of [...fields,'imageKey','imageAccount','imageIssuer'])$(id).oninput=()=>{
  manual=true
  if(id==='type'){
   const type=$('type').value
