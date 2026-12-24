@@ -1,6 +1,8 @@
 # 2FA · 本地动态验证码
 
-[在线使用](https://betaer.github.io/2fa/) · [English](docs/README.en.md) · [需求与验收](docs/requirements.zh-CN.md) · [单文件离线版](docs/review.html)
+[English](docs/README.en.md) · [需求与验收](docs/requirements.zh-CN.md) · [单文件离线版](docs/review.html)
+
+https://betaer.github.io/2fa/
 
 下载离线版后在可信浏览器打开，或将本项目部署到 HTTPS 静态站点。所有依赖随仓库提供，无需安装 npm 包。仅使用本人或获授权的设置密钥，切勿在 Issue 中提交密钥、配置链接或二维码。
 
