@@ -2,8 +2,31 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{createH
 const html=fs.readFileSync('docs/review.html','utf8')
 const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(){},removeAttribute(){},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
 const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],el()]))
+// Capture the actual QR raster before the browser encodes it as PNG.
+let raster
+function testCanvas(){
+ const canvas=el()
+ let x0=0,y0=0
+ const ctx={
+  translate(x,y){x0+=x;y0+=y},
+  fillRect(x,y,w,h){
+   const data=raster.data
+   for(let i=0;i<h;i++){
+    const start=4*((y0+y+i)*canvas.width+x0+x)
+    data.fill(255,start,start+4*w)
+    if(this.fillStyle==='black')for(let j=start;j<start+4*w;j+=4)data.fill(0,j,j+3)
+   }
+  }
+ }
+ canvas.getContext=()=>{
+  raster={width:canvas.width,height:canvas.height,data:new Uint8ClampedArray(canvas.width*canvas.height*4)}
+  return ctx
+ }
+ canvas.toDataURL=type=>'data:'+type+';base64,'
+ return canvas
+}
 const listeners={},modes=['text','image','multi'].map(mode=>({...el(),dataset:{mode}}))
-const document={createElement:el,querySelectorAll:()=>modes,getElementById:id=>dom[id],addEventListener(k,v){listeners[k]=v}}
+const document={createElement:tag=>tag==='canvas'?testCanvas():el(),querySelectorAll:()=>modes,getElementById:id=>dom[id],addEventListener(k,v){listeners[k]=v}}
 let copied,now=59000
 const context=vm.createContext({document,window:document,navigator:{clipboard:{async writeText(v){copied=v}}},URL,URLSearchParams,crypto,Date:{now:()=>now},setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{}})
 const run=x=>vm.runInContext(x,context)
@@ -20,6 +43,7 @@ async function wait(){
 }
 ;(async()=>{
  assert(dom.copy.disabled)
+ assert.match(html,/id="file"[^>]+accept="[^"]*image\/gif/)
  assert(dom.generated.hidden && !dom.empty.hidden)
  assert.equal(dom.result.dataset.state,'idle')
  assert.match(dom.prompt.textContent,/粘贴密钥/)
@@ -33,15 +57,22 @@ async function wait(){
  assert.notEqual(dom.code.textContent,'287 082');assert.equal(copied,'287082')
  dom.digits.value='8';now=59000;dom.digits.oninput();await wait()
  assert.equal(dom.code.textContent,'9428 7082')
+ const checkQR=()=>{
+  dom.qr.onclick();assert(dom.modal.open);dom.confirm.onclick()
+  assert(dom.qrImage.src.startsWith('data:image/png;'))
+  const uri=run('one.config.uri')
+  assert.equal(context.jsQR(raster.data,raster.width,raster.height).data,uri)
+  return uri
+ }
+ assert.equal(new URL(checkQR()).pathname,'/betaer.github.io')
+ dom.cancel.onclick()
  const uri='otpauth://totp/Alice?secret='+key+'&issuer=Example&digits=8'
  dom.secret.value=uri;dom.secret.oninput();run('parse()');await wait()
  assert.equal(new URL(run('one.config.uri')).searchParams.get('issuer'),'Example')
  dom.digits.value='7';dom.digits.oninput();await wait()
  assert.equal(run('one.config.username'),'Alice')
  assert.equal(run('one.config.issuer'),'Example')
- dom.qr.onclick();assert(dom.modal.open);dom.confirm.onclick();assert(dom.qrImage.src.startsWith('data:image/gif'))
- const decoded=run(`(()=>{const q=qrcode(0,'M');q.addData(one.config.uri);q.make();const n=(q.getModuleCount()+8)*5,d=new Uint8ClampedArray(n*n*4).fill(255);for(let y=0;y<n-40;y++)for(let x=0;x<n-40;x++)if(q.isDark(Math.floor(y/5),Math.floor(x/5))){const offset=4*((y+20)*n+x+20);d.fill(0,offset,offset+3)}return jsQR(d,n,n).data})()`)
- assert.equal(decoded,run('one.config.uri'))
+ assert.equal(new URL(checkQR()).pathname,'/Example:Alice')
  dom.clear.onclick();assert(dom.copy.disabled);assert(!dom.modal.open)
  const put=async s=>{dom.secret.value=s;dom.secret.oninput();run('parse()');await wait()}
  await put('otpauth://hotp/User?secret='+key+'&counter=0&digits=7')
@@ -68,6 +99,13 @@ async function wait(){
  dom.clear.onclick()
  dom.secret.value='invalid 1';run('parse()');assert.equal(dom.result.dataset.state,'error');assert(dom.prompt.textContent)
  modes[1].onclick();assert.match(dom.prompt.textContent,/二维码图片/);assert(!dom.drop.hidden);assert(dom.field.hidden)
+ let decodedType
+ context.createImageBitmap=async file=>{decodedType=file.type;throw Error('test corrupt file')}
+ await run("readImage({type:'image/gif',size:1024})")
+ assert.equal(decodedType,'image/gif');assert.match(dom.prompt.textContent,/图片读取失败/)
+ decodedType=null
+ await run("readImage({type:'image/gif',size:8388609})")
+ assert.equal(decodedType,null);assert.match(dom.prompt.textContent,/8 MiB/)
  modes[2].onclick();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
  assert.equal(run('accounts[0].value'),'287082')
  dom.secret.value=key;run('parse()');dom.add.onclick();assert.equal(run('accounts.length'),1);assert.match(dom.feedback.textContent,/已经/)

@@ -135,7 +135,7 @@ function formatOtpAuth(c){
   p.set('digits',String(c.digits))
   if(c.type==='hotp')p.set('counter',String(c.counter))
   else p.set('period',String(c.period))
-  const path=(c.prefix?encodeURIComponent(c.prefix)+':':'')+encodeURIComponent(c.username||'Local')
+  const path=(c.prefix?encodeURIComponent(c.prefix)+':':'')+encodeURIComponent(c.username||'betaer.github.io')
   return 'otpauth://'+c.type+'/'+path+'?'+p.toString().replace(/\+/g,'%20')
 }
 function advance(c){

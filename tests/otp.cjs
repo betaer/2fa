@@ -49,6 +49,18 @@ test('type markers, alternate encodings and 7 digits',async()=>{
  assert.equal(read(link+'&issuer=Steam').type,'totp')
  assert.equal(read(link+'&algorithm=SHA-256').algorithm,'SHA256')
 })
+test('QR export fills only a missing account label and leaves issuer and codes intact',async()=>{
+ const c=read(key)
+ assert.equal(c.uri,'otpauth://totp/betaer.github.io?secret='+key+'&algorithm=SHA1&digits=6&period=30')
+ assert.equal(await generate(read(c.uri),59),await generate(c,59))
+ const next=advance(read(key,{type:'hotp',counter:0}))
+ assert.equal(new URL(next.uri).pathname,'/betaer.github.io')
+ assert.equal(read(next.uri).counter,1n)
+ assert.equal(read(read('otpauth://totp/Alice?secret='+key).uri).username,'Alice')
+ const imported=read(read('otpauth://totp/?secret='+key+'&issuer=Example').uri)
+ assert.equal(imported.issuer,'Example')
+ assert.equal(imported.username,'betaer.github.io')
+})
 test('identity survives URI roundtrip, large counter is exact',()=>{
  const c=read('otpauth://hotp/例子%3A用户?secret='+key+'&counter=9007199254740993&issuer=Demo%20App')
  assert.equal(c.username,'用户');assert.equal(c.prefix,'例子')

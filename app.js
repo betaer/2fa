@@ -244,6 +244,17 @@ function addRow(){
  accounts.push(row)
  switchMode('multi')
 }
+function qrPng(qr){
+ const cell=8,margin=cell*4
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=qr.getModuleCount()*cell+2*margin
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,canvas.width,canvas.height)
+ ctx.translate(margin,margin)
+ qr.renderTo2dContext(ctx,cell)
+ return canvas.toDataURL('image/png')
+}
 function ask(clear){
  const row=one
  if(!clear&&!row)return
@@ -258,7 +269,7 @@ function ask(clear){
   try{
    const qr=qrcode(0,'M')
    qr.addData(row.config.uri);qr.make()
-   $('qrImage').src=qr.createDataURL(5,20)
+   $('qrImage').src=qrPng(qr)
    $('qrImage').hidden=false
    $('question').textContent='绑定二维码'
    const extension=special(row.config.type)||row.config.digits===7||row.config.algorithm.startsWith('GOST')
@@ -276,7 +287,7 @@ async function readImage(file){
  defaults()
  source=''
  $('reset').hidden=false
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG 或 WebP 图片。')
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
  resultState('busy','正在识别二维码…')
  let bitmap
  try{

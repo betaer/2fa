@@ -4,4 +4,6 @@ Open the [offline build](review.html) locally or serve the project over HTTPS. P
 
 A bare Base32 key defaults to TOTP, SHA-1, 6 digits, 30 seconds. Expand advanced settings to override those values. HOTP requires a counter and only advances on explicit request. Reloading clears the counter. Extended formats include 7 digits, GOST R 34.11-2012 (256 and 512), Steam and Battle.net presets. Other apps may not accept these extensions. No platform enrollment, credential extraction or account recovery is provided.
 
+Images can be PNG, JPEG, WebP or GIF (including legacy exports). Only the default image or first frame is scanned. New QR images are PNG files. QR exports use `betaer.github.io` as the account label only when the name is missing. Existing account names and issuers are preserved.
+
 Treat configuration links and QR codes like long-term secrets. Use trusted devices and never post secrets to an issue. See the [main README](../README.md) for input formats, tests, deployment, local JS API and third-party licenses.

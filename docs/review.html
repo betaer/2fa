@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-VwX75r7QnpsGOpfpXwyGV9Po5xFlCbf83wR6ifReBzg=' 'sha256-1ycUB2D7B0dGxfRrgeS7+Lixxbt2nEON9+nrwC6FsRs='; style-src 'sha256-XiZs4FAco5P/kAa0EWl8oym2cgCDhkGEgMRUc/QCReE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-f2eHtsEWdYaG7Bb8z+lLPdabjKV8lhXE5gLgfEfk8hs='; style-src 'sha256-XiZs4FAco5P/kAa0EWl8oym2cgCDhkGEgMRUc/QCReE='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -146,8 +146,8 @@ input::placeholder{font-size:13px}
 <button class="link" id="eye" hidden>显示</button><button class="link" id="clear" hidden>清空</button>
 </div>
 <div class="drop" id="drop" hidden>
-<input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp">
-<button id="choose" class="link">选择二维码图片</button><p class="sub">也可拖入或粘贴图片</p>
+<input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<button id="choose" class="link">选择二维码图片</button><p class="sub">可拖入或粘贴 PNG、JPEG、WebP、GIF 图片</p>
 </div>
 <p id="summary"></p>
 <p id="feedback" role="status"></p>
@@ -14111,7 +14111,7 @@ function formatOtpAuth(c){
   p.set('digits',String(c.digits))
   if(c.type==='hotp')p.set('counter',String(c.counter))
   else p.set('period',String(c.period))
-  const path=(c.prefix?encodeURIComponent(c.prefix)+':':'')+encodeURIComponent(c.username||'Local')
+  const path=(c.prefix?encodeURIComponent(c.prefix)+':':'')+encodeURIComponent(c.username||'betaer.github.io')
   return 'otpauth://'+c.type+'/'+path+'?'+p.toString().replace(/\+/g,'%20')
 }
 function advance(c){
@@ -14393,6 +14393,17 @@ function addRow(){
  accounts.push(row)
  switchMode('multi')
 }
+function qrPng(qr){
+ const cell=8,margin=cell*4
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=qr.getModuleCount()*cell+2*margin
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,canvas.width,canvas.height)
+ ctx.translate(margin,margin)
+ qr.renderTo2dContext(ctx,cell)
+ return canvas.toDataURL('image/png')
+}
 function ask(clear){
  const row=one
  if(!clear&&!row)return
@@ -14407,7 +14418,7 @@ function ask(clear){
   try{
    const qr=qrcode(0,'M')
    qr.addData(row.config.uri);qr.make()
-   $('qrImage').src=qr.createDataURL(5,20)
+   $('qrImage').src=qrPng(qr)
    $('qrImage').hidden=false
    $('question').textContent='绑定二维码'
    const extension=special(row.config.type)||row.config.digits===7||row.config.algorithm.startsWith('GOST')
@@ -14425,7 +14436,7 @@ async function readImage(file){
  defaults()
  source=''
  $('reset').hidden=false
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG 或 WebP 图片。')
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>8388608)return error('请选择不超过 8 MiB 的 PNG、JPEG、WebP 或 GIF 图片。')
  resultState('busy','正在识别二维码…')
  let bitmap
  try{
