@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{createHash}=require('crypto')
 const html=fs.readFileSync('docs/review.html','utf8')
-const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(){},removeAttribute(name){delete this[name]},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
+const el=()=>({dataset:{},querySelector:()=>({}),children:[],textContent:'',value:'',classList:{remove(){},toggle(){}},setAttribute(name,value){this[name]=value},prepend(node){this.children.unshift(node)},removeAttribute(name){delete this[name]},focus(){},append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false}})
 const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],el()]))
 // Capture the actual QR raster before the browser encodes it as PNG.
 let raster
@@ -43,6 +43,18 @@ async function wait(){
 }
 ;(async()=>{
  assert(dom.copy.disabled)
+ const checkToggle=()=>{
+  assert(dom.advanced.hidden)
+  assert.equal(dom.toggleAdvanced['aria-expanded'],'false')
+  dom.toggleAdvanced.onclick()
+  assert(!dom.advanced.hidden)
+  assert.equal(dom.toggleAdvanced['aria-expanded'],'true')
+ }
+ assert.match(html,/id="toggleAdvanced"[^>]+aria-controls="advanced"/)
+ assert.match(html,/id="add"[^]*id="advanced"[^]*id="list"/)
+ checkToggle()
+ dom.toggleAdvanced.onclick()
+ assert(dom.advanced.hidden)
  assert.match(html,/id="file"[^>]+accept="[^"]*image\/gif/)
  assert(dom.generated.hidden && !dom.empty.hidden)
  assert.equal(dom.result.dataset.state,'idle')
@@ -103,6 +115,7 @@ async function wait(){
  dom.clear.onclick()
  dom.secret.value='invalid 1';run('parse()');assert.equal(dom.result.dataset.state,'error');assert(dom.prompt.textContent)
  modes[1].onclick();assert.match(dom.prompt.textContent,/二维码图片/);assert(!dom.drop.hidden);assert(dom.field.hidden)
+ checkToggle()
  let decodedType
  context.createImageBitmap=async file=>{decodedType=file.type;throw Error('test corrupt file')}
  await run("readImage({type:'image/gif',size:1024})")
@@ -110,9 +123,16 @@ async function wait(){
  decodedType=null
  await run("readImage({type:'image/gif',size:8388609})")
  assert.equal(decodedType,null);assert.match(dom.prompt.textContent,/8 MiB/)
- modes[2].onclick();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
+ modes[2].onclick();checkToggle();dom.secret.value=key;run('parse()');dom.add.onclick();await wait();assert.equal(run('accounts.length'),1)
  assert.equal(run('accounts[0].value'),'287082')
  dom.secret.value=key;run('parse()');dom.add.onclick();assert.equal(run('accounts.length'),1);assert.match(dom.feedback.textContent,/已经/)
+ const previous=dom.list.children[0]
+ await put('otpauth://hotp/Second?secret='+key+'&counter=0')
+ dom.add.onclick();await wait()
+ assert.equal(dom.list.children.length,2)
+ assert.equal(dom.list.children[1],previous)
+ assert.equal(run('accounts[0].value'),'755224')
+ assert(dom.advanced.hidden)
  dom.reset.onclick();noDownload();dom.confirm.onclick();assert.equal(run('accounts.length'),0)
  modes[0].onclick();dom.secret.value=key;run('parse()');dom.clear.onclick();await wait();assert(dom.copy.disabled);assert.equal(dom.code.textContent,'');assert(dom.generated.hidden);assert.equal(dom.result.dataset.state,'idle')
  dom.secret.value=key;run('parse()');await wait();now+=300001;run('tick()');assert.equal(dom.secret.value,'')

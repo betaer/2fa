@@ -91,6 +91,11 @@ function invalidate(){
  $('add').disabled=true
  error('')
 }
+function setAdvanced(open){
+ $('advanced').hidden=!open
+ $('toggleAdvanced').setAttribute('aria-expanded',String(open))
+}
+$('toggleAdvanced').onclick=()=>setAdvanced($('advanced').hidden)
 function switchMode(next){
  mode=next
  const multi=next==='multi',image=next==='image'
@@ -98,8 +103,7 @@ function switchMode(next){
  conceal()
  source=$('secret').value=$('name').value=$('file').value=''
  defaults()
- $('advanced').open=false
- $('advanced').hidden=false
+ setAdvanced(false)
  $('field').hidden=image
  $('name').hidden=$('add').hidden=$('list').hidden=!multi
  $('result').hidden=multi
@@ -242,8 +246,8 @@ function addRow(){
  }
  tools.append(copy,remove)
  node.append(info,tools)
- $('list').append(node)
- accounts.push(row)
+ $('list').prepend(node)
+ accounts.unshift(row)
  switchMode('multi')
 }
 function qrPng(qr){
@@ -383,7 +387,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!one&&mode==='image'&&$('result').dataset.state==='busy')invalidate()
   tick();return
  }
- conceal();clearCopy();revision++;$('advanced').open=false
+ conceal();clearCopy();revision++;setAdvanced(false)
  for(const row of [...accounts,one].filter(Boolean)){
   row.epoch++;row.step=null;row.value='';row.code.textContent='';row.copy.disabled=true
   if(row===one)resultState('hidden','验证码已隐藏')

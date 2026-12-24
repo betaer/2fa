@@ -47,10 +47,17 @@
 <progress id="progress" aria-label="剩余时间" value="0" max="30"></progress>
 </div>
 </div>
-<div id="list" hidden></div>
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
-<details id="advanced"><summary>高级参数</summary>
+<button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>高级参数</button>
+<div class="tools">
+<button id="advance" class="link" hidden>下一个码</button>
+<button id="qr" class="link" hidden>生成二维码</button>
+<button id="reset" class="link" hidden>清空</button>
+<button id="add" class="primary" hidden>添加账号</button>
+</div>
+</div>
+<div id="advanced" hidden>
 <div class="params">
 <label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
 <label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
@@ -60,14 +67,8 @@
 </div>
 <p id="hint" class="sub"></p>
 <button class="link" id="restore">恢复自动识别</button>
-</details>
-<div class="tools">
-<button id="advance" class="link" hidden>下一个码</button>
-<button id="qr" class="link" hidden>生成二维码</button>
-<button id="reset" class="link" hidden>清空</button>
-<button id="add" class="primary" hidden>添加账号</button>
 </div>
-</div>
+<div id="list" hidden></div>
 </div>
 </article>
 </main>

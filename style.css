@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 [hidden]{display:none!important}
 :root{--blue:#0b56df;--line:#dce5e0;--sub:#5c6c65;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 body{margin:0;color:#10211b;background:#f5f8f6; background-image:linear-gradient(#10211b06 1px,transparent 1px),linear-gradient(90deg,#10211b06 1px,transparent 1px);background-size:32px 32px;font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -18,12 +19,12 @@ h2{font-size:17px}
 .head{padding:18px 24px;border-bottom:1px solid #e8efec}
 h2 b{color:var(--blue);font-family:var(--mono);margin-right:10px}
 nav{padding-bottom:12px}
-button,select,input,summary{color:inherit;font:inherit}
-button,select,summary{cursor:pointer}
+button,select,input{color:inherit;font:inherit}
+button,select{cursor:pointer}
 button{border:1px solid transparent;min-height:44px;padding:8px 13px;background:none;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap}
 button:hover:enabled{background:#f0f5fb;color:var(--blue)}
 button:disabled{opacity:.52;cursor:default}
-button:focus-visible,#downloadQR:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
+button:focus-visible,#downloadQR:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
 .choice{margin:9px auto 0;width:calc(100% - 20px);padding:12px}
 .choice span{font:12px var(--mono);color:var(--sub)}
 .choice[aria-pressed=true]{color:var(--blue);background:#eef4ff;border-color:#d6e5ff}
@@ -35,8 +36,7 @@ input{min-width:0;width:100%;font-size:16px;padding:8px 0;border:none;outline:no
 input::placeholder{color:#6d7e75;font-size:14px}
 .link{color:var(--blue);padding:6px 9px;font-size:14px}
 .drop{border-style:dashed;text-align:center;padding:22px 8px}
-small,.sub,summary{color:var(--sub);font-size:13px}
-summary{width:max-content;line-height:44px}
+small,.sub{color:var(--sub);font-size:13px}
 .params{margin:0 0 12px;flex-wrap:wrap}
 .params label{display:grid;gap:4px;flex:1;color:var(--sub);font-size:13px}
 .params select,.params input{border:1px solid var(--line);border-radius:8px;background:white;padding:7px;color:#16291e;font:15px var(--mono);height:40px;min-width:74px}
@@ -62,11 +62,15 @@ progress::-moz-progress-bar{background:var(--blue)}
 .result.near button.primary:enabled{background:#0b56df}
 .tools{gap:4px}
 .tools .link{color:var(--sub)}
-.foot{margin-top:6px;flex-wrap:wrap;gap:0}
+.foot{margin-top:6px;gap:8px}
+.foot .tools{margin-left:auto;justify-content:flex-end;flex-wrap:wrap;min-width:0}
+#toggleAdvanced{display:inline-flex;gap:4px;align-items:center;flex:none;padding-inline:0;font-weight:500;font-size:13px;color:var(--sub)}
+#toggleAdvanced:hover{color:var(--blue);background:none}
+#toggleAdvanced[aria-expanded=true] svg{transform:rotate(90deg)}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:14px;overflow-wrap:anywhere}
 #feedback,#notice{color:#99501d}
 #manual{user-select:all;font:600 20px var(--mono)}
-#list:not(:empty){margin-top:18px}
+#list:not(:empty){margin-top:10px}
 .account{padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .account strong{display:block;font:650 23px/1.6 var(--mono)}
 .account .tools{flex-wrap:wrap}
@@ -99,20 +103,18 @@ input::placeholder{font-size:13px}
 
 #summary{font-size:13px;color:var(--sub);overflow-wrap:anywhere;margin:9px 2px 0}
 #summary:empty{display:none}
-#advanced{min-width:0;flex:1}
-#advanced[open]{flex-basis:100%;order:2}
+#advanced{min-width:0;padding-top:6px}
 .params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .params input,.params select{width:100%;min-width:0}
 .params label.wide{grid-column:span 2}
 .params select:focus,.params input:focus{outline:2px solid #8bb4ff}
 #restore{padding-left:0}
 #time,.account small{overflow-wrap:anywhere;min-width:0}
-.row.foot{align-items:start}
 #advance,.account button{min-height:44px}
 @media(max-width:600px){
  .params{grid-template-columns:repeat(2,minmax(0,1fr))}
- .foot{flex-wrap:wrap}
- .foot .tools{flex-wrap:wrap;gap:0}
+ .foot .tools{gap:0}
+ .foot .primary{padding-inline:12px}
  .account>div{max-width:100%}
  .result .row{flex-wrap:wrap;gap:3px}
 }

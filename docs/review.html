@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-DuDJVcOFvYtowzbKJgiUiCraTDby2dnH1e1SjCUV+Js='; style-src 'sha256-UCOBnrFRYQOce4BAk+I9IM/2MuTc6nRjNi4pCdhyk+c='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eeyG+ChWAFsciHkFz8z8++w4Icphx/1alS+qX3ePeRw=' 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk=' 'sha256-cjga/aQN9YNIfcGuaSf5T5qSMKbpyc1T4Z89aYKipAg=' 'sha256-uA5eE4MuR2ym/7l81O7WWHCPtCE4OugewHBkfh0PhHo=' 'sha256-BzBBeX756wvZfR1Jbj14tZaGWub6V+h9401L62D44gw='; style-src 'sha256-eQeDMfPtI/qbdTdnbBMwvPU7ZuyvPMAhuLMS9FCAvAU='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>2FA 动态验证码</title>
 <style>*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 [hidden]{display:none!important}
 :root{--blue:#0b56df;--line:#dce5e0;--sub:#5c6c65;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 body{margin:0;color:#10211b;background:#f5f8f6; background-image:linear-gradient(#10211b06 1px,transparent 1px),linear-gradient(90deg,#10211b06 1px,transparent 1px);background-size:32px 32px;font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -26,12 +27,12 @@ h2{font-size:17px}
 .head{padding:18px 24px;border-bottom:1px solid #e8efec}
 h2 b{color:var(--blue);font-family:var(--mono);margin-right:10px}
 nav{padding-bottom:12px}
-button,select,input,summary{color:inherit;font:inherit}
-button,select,summary{cursor:pointer}
+button,select,input{color:inherit;font:inherit}
+button,select{cursor:pointer}
 button{border:1px solid transparent;min-height:44px;padding:8px 13px;background:none;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap}
 button:hover:enabled{background:#f0f5fb;color:var(--blue)}
 button:disabled{opacity:.52;cursor:default}
-button:focus-visible,#downloadQR:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
+button:focus-visible,#downloadQR:focus-visible,select:focus-visible{outline:3px solid #8bb4ff;outline-offset:2px}
 .choice{margin:9px auto 0;width:calc(100% - 20px);padding:12px}
 .choice span{font:12px var(--mono);color:var(--sub)}
 .choice[aria-pressed=true]{color:var(--blue);background:#eef4ff;border-color:#d6e5ff}
@@ -43,8 +44,7 @@ input{min-width:0;width:100%;font-size:16px;padding:8px 0;border:none;outline:no
 input::placeholder{color:#6d7e75;font-size:14px}
 .link{color:var(--blue);padding:6px 9px;font-size:14px}
 .drop{border-style:dashed;text-align:center;padding:22px 8px}
-small,.sub,summary{color:var(--sub);font-size:13px}
-summary{width:max-content;line-height:44px}
+small,.sub{color:var(--sub);font-size:13px}
 .params{margin:0 0 12px;flex-wrap:wrap}
 .params label{display:grid;gap:4px;flex:1;color:var(--sub);font-size:13px}
 .params select,.params input{border:1px solid var(--line);border-radius:8px;background:white;padding:7px;color:#16291e;font:15px var(--mono);height:40px;min-width:74px}
@@ -70,11 +70,15 @@ progress::-moz-progress-bar{background:var(--blue)}
 .result.near button.primary:enabled{background:#0b56df}
 .tools{gap:4px}
 .tools .link{color:var(--sub)}
-.foot{margin-top:6px;flex-wrap:wrap;gap:0}
+.foot{margin-top:6px;gap:8px}
+.foot .tools{margin-left:auto;justify-content:flex-end;flex-wrap:wrap;min-width:0}
+#toggleAdvanced{display:inline-flex;gap:4px;align-items:center;flex:none;padding-inline:0;font-weight:500;font-size:13px;color:var(--sub)}
+#toggleAdvanced:hover{color:var(--blue);background:none}
+#toggleAdvanced[aria-expanded=true] svg{transform:rotate(90deg)}
 #feedback:not(:empty),#manual:not(:empty),#notice:not(:empty){margin-top:10px;font-size:14px;overflow-wrap:anywhere}
 #feedback,#notice{color:#99501d}
 #manual{user-select:all;font:600 20px var(--mono)}
-#list:not(:empty){margin-top:18px}
+#list:not(:empty){margin-top:10px}
 .account{padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .account strong{display:block;font:650 23px/1.6 var(--mono)}
 .account .tools{flex-wrap:wrap}
@@ -107,20 +111,18 @@ input::placeholder{font-size:13px}
 
 #summary{font-size:13px;color:var(--sub);overflow-wrap:anywhere;margin:9px 2px 0}
 #summary:empty{display:none}
-#advanced{min-width:0;flex:1}
-#advanced[open]{flex-basis:100%;order:2}
+#advanced{min-width:0;padding-top:6px}
 .params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .params input,.params select{width:100%;min-width:0}
 .params label.wide{grid-column:span 2}
 .params select:focus,.params input:focus{outline:2px solid #8bb4ff}
 #restore{padding-left:0}
 #time,.account small{overflow-wrap:anywhere;min-width:0}
-.row.foot{align-items:start}
 #advance,.account button{min-height:44px}
 @media(max-width:600px){
  .params{grid-template-columns:repeat(2,minmax(0,1fr))}
- .foot{flex-wrap:wrap}
- .foot .tools{flex-wrap:wrap;gap:0}
+ .foot .tools{gap:0}
+ .foot .primary{padding-inline:12px}
  .account>div{max-width:100%}
  .result .row{flex-wrap:wrap;gap:3px}
 }
@@ -165,10 +167,17 @@ input::placeholder{font-size:13px}
 <progress id="progress" aria-label="剩余时间" value="0" max="30"></progress>
 </div>
 </div>
-<div id="list" hidden></div>
 <p id="notice" role="status"></p><div id="manual"></div>
 <div class="row foot">
-<details id="advanced"><summary>高级参数</summary>
+<button id="toggleAdvanced" aria-expanded="false" aria-controls="advanced"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>高级参数</button>
+<div class="tools">
+<button id="advance" class="link" hidden>下一个码</button>
+<button id="qr" class="link" hidden>生成二维码</button>
+<button id="reset" class="link" hidden>清空</button>
+<button id="add" class="primary" hidden>添加账号</button>
+</div>
+</div>
+<div id="advanced" hidden>
 <div class="params">
 <label>类型<select id="type"><option value="totp">TOTP · 时间</option><option value="hotp">HOTP · 计数</option><optgroup label="专用格式"><option value="steam">Steam</option><option value="battle">Battle.net</option></optgroup></select></label>
 <label class="wide">算法<select id="hash"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option><option value="GOST3411_2012_256">GOST 34.11-2012 · 256</option><option value="GOST3411_2012_512">GOST 34.11-2012 · 512</option></select></label>
@@ -178,14 +187,8 @@ input::placeholder{font-size:13px}
 </div>
 <p id="hint" class="sub"></p>
 <button class="link" id="restore">恢复自动识别</button>
-</details>
-<div class="tools">
-<button id="advance" class="link" hidden>下一个码</button>
-<button id="qr" class="link" hidden>生成二维码</button>
-<button id="reset" class="link" hidden>清空</button>
-<button id="add" class="primary" hidden>添加账号</button>
 </div>
-</div>
+<div id="list" hidden></div>
 </div>
 </article>
 </main>
@@ -14248,6 +14251,11 @@ function invalidate(){
  $('add').disabled=true
  error('')
 }
+function setAdvanced(open){
+ $('advanced').hidden=!open
+ $('toggleAdvanced').setAttribute('aria-expanded',String(open))
+}
+$('toggleAdvanced').onclick=()=>setAdvanced($('advanced').hidden)
 function switchMode(next){
  mode=next
  const multi=next==='multi',image=next==='image'
@@ -14255,8 +14263,7 @@ function switchMode(next){
  conceal()
  source=$('secret').value=$('name').value=$('file').value=''
  defaults()
- $('advanced').open=false
- $('advanced').hidden=false
+ setAdvanced(false)
  $('field').hidden=image
  $('name').hidden=$('add').hidden=$('list').hidden=!multi
  $('result').hidden=multi
@@ -14399,8 +14406,8 @@ function addRow(){
  }
  tools.append(copy,remove)
  node.append(info,tools)
- $('list').append(node)
- accounts.push(row)
+ $('list').prepend(node)
+ accounts.unshift(row)
  switchMode('multi')
 }
 function qrPng(qr){
@@ -14540,7 +14547,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!one&&mode==='image'&&$('result').dataset.state==='busy')invalidate()
   tick();return
  }
- conceal();clearCopy();revision++;$('advanced').open=false
+ conceal();clearCopy();revision++;setAdvanced(false)
  for(const row of [...accounts,one].filter(Boolean)){
   row.epoch++;row.step=null;row.value='';row.code.textContent='';row.copy.disabled=true
   if(row===one)resultState('hidden','验证码已隐藏')
